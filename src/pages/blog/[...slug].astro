@@ -2,7 +2,7 @@
 import { getCollection, render } from "astro:content";
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Header from "../../components/Header.astro";
+import '../../styles/article.css';
 
 import { getBlogLabel } from "../../config/blogLabels";
 
@@ -52,13 +52,9 @@ const publishedDate =
 <BaseLayout
   title={`${post.data.title} | ForgePool`}
   description={post.data.description}
-  active="blog"
   background="desert"
   pageClass="blog-post-page"
 >
-  <Fragment slot="header">
-    <Header active="blog" />
-  </Fragment>
 
   <article class="blog-post">
     <a

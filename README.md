@@ -149,9 +149,14 @@ src/components/      wiederverwendbare Astro-Komponenten
 src/content/         Content-Schema und Blog-Content
 src/layouts/         gemeinsame Seitenlayouts
 src/pages/           statisch erzeugte Routen
-src/styles/          globale Styles und Design-Tokens
+src/styles/          Design-Tokens, Seitenshell und Styles der bestehenden Seiten und Komponenten
 test/                Tests der Darstellungslogik
 ```
+
+`src/styles/global.css` lädt Tokens, Basisregeln und Seitenshell über `BaseLayout`.
+Seiten und Komponenten importieren ihre eigenen Styles. Die lokal ausgelieferte
+Inter-Schrift stammt aus [Inter v4.1](https://github.com/rsms/inter/tree/v4.1)
+und steht unter der [SIL Open Font License](public/fonts/OFL-Inter.txt).
 
 ## Repository- und Workflow-Schutz
 

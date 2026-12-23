@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import '../styles/button-link.css';
 const { href = '#', variant = 'primary', icon = 'cube', label } = Astro.props;
 ---
 <a class={`btn btn-${variant}`} href={href}>
