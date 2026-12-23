@@ -232,6 +232,16 @@
   }
 }
 
+@media (width > 1000px) and (prefers-reduced-motion: reduce) {
+  .archive-arrow {
+    transition: none;
+  }
+
+  .archive-row:hover .archive-arrow {
+    transform: none;
+  }
+}
+
 @media (width > 1000px) and (max-height: 940px) {
   .newsletter-bar {
     width: min(100%, 900px);

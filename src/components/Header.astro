@@ -44,6 +44,14 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
     };
 
     button.addEventListener('click', () => setOpen(!isOpen()));
+    header.addEventListener('focusout', (event) => {
+      if (!isOpen()) return;
+
+      const next = event.relatedTarget;
+      if (next instanceof Node && header.contains(next)) return;
+
+      setOpen(false);
+    });
     header.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' || !isOpen()) return;
 
