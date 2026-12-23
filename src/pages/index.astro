@@ -1,11 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../components/Header.astro';
+import '../styles/home.css';
 import ButtonLink from '../components/ButtonLink.astro';
-import WaitlistForm from '../components/WaitlistForm.astro';
+import WaitlistCard from '../components/WaitlistCard.astro';
 ---
-<BaseLayout title="ForgePool — Cardano Stake Pool" active="start" background="home" pageClass="home-page">
-  <Fragment slot="header"><Header active="start" /></Fragment>
+<BaseLayout title="ForgePool — Cardano Stake Pool" background="home" pageClass="home-page">
   <section class="page-section hero-home">
     <div class="home-copy">
       <p class="eyebrow">Cardano Stake Pool</p>
@@ -17,10 +16,9 @@ import WaitlistForm from '../components/WaitlistForm.astro';
       </div>
     </div>
     <div class="home-waitlist">
-      <WaitlistForm
+      <WaitlistCard
         label="Milestone 2 - Pre-Launch"
         title="ForgePool ist noch im Aufbau."
-        body="Erhalte eine Benachrichtigung, sobald der Pool live geht und die ersten Delegationen möglich sind."
       />
     </div>
   </section>

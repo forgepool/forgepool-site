@@ -1,11 +1,11 @@
 ---
-const { active = 'start' } = Astro.props;
 const links = [
-  { key: 'start', href: '/', label: 'Start' },
-  { key: 'blog', href: '/blog/', label: 'Blog' },
-  { key: 'roadmap', href: '/roadmap/', label: 'Roadmap' },
-  { key: 'kontakt', href: '/kontakt/', label: 'Kontakt' },
+  { href: '/', label: 'Start' },
+  { href: '/blog/', label: 'Blog' },
+  { href: '/roadmap/', label: 'Roadmap' },
+  { href: '/kontakt/', label: 'Kontakt' },
 ];
+const path = Astro.url.pathname.replace(/\/?$/, '/');
 ---
 <header class="site-header" aria-label="Hauptnavigation" data-site-header>
   <a href="/" class="brand" aria-label="ForgePool Startseite">
@@ -19,28 +19,52 @@ const links = [
   </button>
 
   <nav id="primary-navigation" class="nav-links" aria-label="Seitennavigation" data-primary-nav>
-    {links.map((link) => (
-      <a href={link.href} class:list={['nav-link', { active: active === link.key }]}>{link.label}</a>
+    {links.map(({ href, label }) => (
+      <a
+        href={href}
+        class="nav-link"
+        aria-current={path === href ? 'page' : href !== '/' && path.startsWith(href) ? 'location' : undefined}
+      >{label}</a>
     ))}
   </nav>
 </header>
 
 <script>
   const header = document.querySelector('[data-site-header]');
-  const button = document.querySelector('[data-menu-toggle]');
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const nav = document.querySelector('[data-primary-nav]');
 
-  button?.addEventListener('click', () => {
-    const isOpen = header?.classList.toggle('menu-open') ?? false;
-    button.setAttribute('aria-expanded', String(isOpen));
-    button.setAttribute('aria-label', isOpen ? 'Menü schließen' : 'Menü öffnen');
-  });
+  if (header && button && nav) {
+    const mobile = window.matchMedia('(max-width: 1000px)');
+    const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => {
+      header.classList.toggle('menu-open', open);
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+    };
 
-  nav?.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      header?.classList.remove('menu-open');
-      button?.setAttribute('aria-expanded', 'false');
-      button?.setAttribute('aria-label', 'Menü öffnen');
+    button.addEventListener('click', () => setOpen(!isOpen()));
+    header.addEventListener('focusout', (event) => {
+      if (!isOpen()) return;
+
+      const next = event.relatedTarget;
+      if (next instanceof Node && header.contains(next)) return;
+
+      setOpen(false);
     });
-  });
+    header.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !isOpen()) return;
+
+      event.preventDefault();
+      setOpen(false);
+      button.focus();
+    });
+    nav.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+    });
+    mobile.addEventListener('change', () => {
+      setOpen(false);
+      if (mobile.matches && nav.contains(document.activeElement)) button.focus();
+    });
+  }
 </script>

@@ -1,11 +1,11 @@
 ---
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
 
 const {
   title = 'ForgePool',
   description = 'ForgePool wird als Cardano Stake Pool auf Azure aufgebaut – öffentlich dokumentiert von der ersten Architekturentscheidung bis zum produktiven Betrieb.',
-  active = 'start',
   pageClass = '',
   background = 'desert',
 } = Astro.props;
@@ -27,8 +27,9 @@ const {
   </head>
   <body>
     <div class={`site-page bg-${background} ${pageClass}`}>
-      <slot name="header" />
-      <main>
+      <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+      <Header />
+      <main id="main-content" tabindex="-1">
         <slot />
       </main>
       <Footer />

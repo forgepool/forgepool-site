@@ -1,10 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../components/Header.astro';
+import '../styles/roadmap.css';
 import RoadmapTimeline from '../components/RoadmapTimeline.astro';
 ---
-<BaseLayout title="ForgePool Roadmap" active="roadmap" background="desert" pageClass="roadmap-page">
-  <Fragment slot="header"><Header active="roadmap" /></Fragment>
+<BaseLayout title="ForgePool Roadmap" background="desert" pageClass="roadmap-page">
   <section class="roadmap-content">
     <div class="roadmap-hero">
       <p class="eyebrow">ForgePool Roadmap</p>

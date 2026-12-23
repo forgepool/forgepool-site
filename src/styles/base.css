@@ -1,0 +1,54 @@
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/InterVariable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; }
+html {
+  font-family: var(--font-main);
+  color: var(--text-color);
+  background: var(--surface-page);
+  scroll-padding-top: 5rem;
+}
+body { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button,
+input { font: inherit; }
+img,
+svg { display: block; max-width: 100%; }
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--focus-halo);
+}
+
+.eyebrow {
+  margin: 0 0 .85rem;
+  color: var(--text-muted);
+  font-size: clamp(.82rem, .9vw, 1.18rem);
+  font-weight: 700;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+h3,
+p { margin-top: 0; }
+.lead {
+  color: var(--text-color);
+  line-height: 1.28;
+  font-size: clamp(.9rem, .9vw, 1.02rem);
+  font-weight: 500;
+}
+.highlight { color: var(--text-accent); }
+@media (width > 1000px) {
+  .eyebrow {
+    margin-bottom: .72rem;
+    font-size: clamp(.78rem, .84vw, 1.08rem);
+  }
+}
