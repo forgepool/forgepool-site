@@ -20,9 +20,13 @@ const highlights = selectBlogHighlights(posts);
     {highlights.posts.length > 0 ? (
       <>
         <h1 class="section-title">{highlights.heading}</h1>
-        <div class="feature-grid">
-          {highlights.posts.map(({ id, data }) => (
+        <div class:list={[
+          'feature-grid',
+          { 'feature-grid--multiple': highlights.posts.length > 1, 'feature-grid--three': highlights.posts.length === 3 },
+        ]}>
+          {highlights.posts.map(({ id, data }, index) => (
             <FeaturedCard
+              variant={index === 0 ? 'lead' : 'compact'}
               href={`/blog/${id}/`}
               label={getBlogLabel(data.labelId).name}
               date={data.date}
