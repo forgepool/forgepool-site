@@ -2,6 +2,7 @@
 import NewPublicationBadge from './NewPublicationBadge.astro';
 
 interface Props {
+  variant: 'lead' | 'compact';
   href: string;
   title: string;
   description: string;
@@ -11,12 +12,11 @@ interface Props {
   publishedAt?: Date;
 }
 
-const { href, title, description, label, date, cover, publishedAt } = Astro.props;
-const displayDate = date.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
+const { variant, href, title, description, label, date, cover, publishedAt } = Astro.props;
+const displayDate = date.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
 ---
 
-<a class="feature-card" href={href} aria-label={`Artikel öffnen: ${title}`}>
-  <img class="feature-card-cover" src={cover || '/images/backgrounds/card-cube.png'} alt="" decoding="async" />
+<a class:list={['feature-card', `feature-card--${variant}`]} href={href} aria-label={`Artikel öffnen: ${title}`}>
   <div class="feature-card-content">
     <div class="feature-card-meta">
       <p>{label} / <time datetime={date.toISOString()}>{displayDate}</time></p>
@@ -25,52 +25,62 @@ const displayDate = date.toLocaleDateString('de-DE', { day: 'numeric', month: 's
     <h2>{title}</h2>
     <p class="feature-card-description">{description}</p>
   </div>
+  <div class="feature-card-cover">
+    <img src={cover || '/images/backgrounds/card-cube.png'} alt="" decoding="async" />
+  </div>
 </a>
 
 <style>
   .feature-card {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'cover' 'copy';
     min-width: 0;
-    min-height: clamp(10.5rem, 16vw, 14rem);
     border: 1px solid var(--border-panel);
     border-radius: var(--radius-sm);
-    background: var(--surface-action);
-    color: var(--text-on-dark);
+    background: var(--surface-page);
+    color: var(--text-color);
     overflow: hidden;
   }
 
-  .feature-card-cover,
-  .feature-card::before {
+  .feature-card--lead {
+    background: var(--surface-action);
+    color: var(--text-on-dark);
+  }
+
+  .feature-card-cover {
+    grid-area: cover;
+    position: relative;
+    min-width: 0;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  .feature-card--compact .feature-card-cover {
+    margin: .5rem .5rem 0;
+    border-radius: var(--radius-sm);
+    aspect-ratio: 2 / 1;
+  }
+
+  .feature-card-cover img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-  }
-
-  .feature-card-cover {
-    z-index: -2;
     object-fit: cover;
-    object-position: center;
-  }
-
-  .feature-card::before {
-    content: '';
-    z-index: -1;
-    background: linear-gradient(90deg,
-      var(--surface-action),
-      color-mix(in srgb, var(--surface-action) 89%, transparent) 78%,
-      color-mix(in srgb, var(--surface-action) 24%, transparent)
-    );
   }
 
   .feature-card-content {
-    width: 78%;
+    grid-area: copy;
     min-width: 0;
-    padding: clamp(1rem, 1.65vw, 1.6rem);
+    padding: clamp(1rem, 1.5vw, 1.4rem);
     overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .feature-card--lead .feature-card-content {
+    padding: clamp(1.15rem, 2vw, 1.9rem);
   }
 
   .feature-card-meta {
@@ -79,11 +89,15 @@ const displayDate = date.toLocaleDateString('de-DE', { day: 'numeric', month: 's
     flex-wrap: wrap;
     gap: .45rem .65rem;
     margin-bottom: .65rem;
+    color: var(--text-color);
+  }
+
+  .feature-card--lead .feature-card-meta {
     color: var(--text-accent-on-dark);
   }
 
   .feature-card-meta p {
-    flex: 1 1 8rem;
+    flex: 1 1 auto;
     min-width: 0;
     margin: 0;
     font-size: clamp(.72rem, .76vw, .88rem);
@@ -93,19 +107,42 @@ const displayDate = date.toLocaleDateString('de-DE', { day: 'numeric', month: 's
   }
 
   h2 {
-    margin: 0 0 .6rem;
-    font-size: clamp(1.1rem, 1.4vw, 1.6rem);
-    line-height: 1.12;
+    margin: 0 0 .45rem;
+    font-size: clamp(1.2rem, 1.65vw, 1.65rem);
+    line-height: 1.1;
     letter-spacing: -.035em;
   }
 
+  .feature-card--lead h2 {
+    margin-bottom: .75rem;
+    font-size: clamp(1.7rem, 2.85vw, 2.7rem);
+  }
+
   .feature-card-description {
+    max-width: 46ch;
     margin: 0;
-    font-size: clamp(.84rem, .88vw, 1rem);
+    font-size: clamp(.9rem, 1.08vw, 1.03rem);
     line-height: 1.4;
   }
 
-  @media (width > 1000px) and (max-height: 940px) {
-    .feature-card { min-height: 10.5rem; }
+  .feature-card--lead .feature-card-description {
+    font-size: clamp(.95rem, 1.25vw, 1.16rem);
+  }
+
+  @media (width > 560px) {
+    .feature-card {
+      grid-template-columns: minmax(0, 1fr) minmax(0, .61fr);
+      grid-template-rows: 1fr;
+      grid-template-areas: 'copy cover';
+      min-height: 10rem;
+    }
+
+    .feature-card--lead {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      min-height: clamp(15rem, 26vw, 22rem);
+    }
+
+    .feature-card .feature-card-cover { aspect-ratio: auto; }
+    .feature-card--compact .feature-card-cover { margin: .5rem .5rem .5rem 0; }
   }
 </style>
