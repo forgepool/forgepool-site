@@ -1,81 +1,46 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection } from 'astro:content';
 
-import BaseLayout from "../layouts/BaseLayout.astro";
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FeaturedCard from '../components/FeaturedCard.astro';
+import JournalArchive from '../components/JournalArchive.astro';
+import NewsletterNotice from '../components/NewsletterNotice.astro';
+import Panel from '../components/Panel.astro';
+import { getBlogLabel } from '../config/blogLabels';
+import { selectBlogHighlights } from '../lib/publicationPresentation.mjs';
 import '../styles/journal.css';
-import FeaturedCard from "../components/FeaturedCard.astro";
-import JournalArchive from "../components/JournalArchive.astro";
-import NewsletterNotice from "../components/NewsletterNotice.astro";
 
-import { getBlogLabel } from "../config/blogLabels";
-import { selectBlogHighlights } from "../lib/publicationPresentation.mjs";
-
-const posts = (
-  await getCollection(
-    "blog",
-    ({ data }) => !data.draft,
-  )
-).sort(
-  (a, b) =>
-    b.data.date.valueOf() -
-    a.data.date.valueOf(),
-);
-
-const highlights =
-  selectBlogHighlights(
-    posts,
-  );
-
-function formatFeaturedDate(date) {
-  return date.toLocaleDateString(
-    "de-DE",
-    {
-      day: "numeric",
-      month: "short",
-    },
-  );
-}
-
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const highlights = selectBlogHighlights(posts);
 ---
 
-<BaseLayout
-  title="ForgePool Engineering Journal"
-  background="desert"
-  pageClass="blog-page"
->
-
+<BaseLayout title="ForgePool Engineering Journal" background="desert" pageClass="blog-page">
   <section class="page-section blog-content">
-    <h1 class="section-title">
-      {highlights.heading}
-    </h1>
-
-    <div class="feature-grid">
-      {
-        highlights.posts.map(
-          (post) => {
-            const label =
-              getBlogLabel(
-                post.data.labelId,
-              );
-
-            return (
-              <FeaturedCard
-                href={`/blog/${post.id}/`}
-                eyebrow={`${label.name} / ${formatFeaturedDate(
-                  post.data.date,
-                )}`}
-                title={post.data.title}
-                text={post.data.description}
-                image={post.data.cover}
-                publishedAt={post.data.publishedAt}
-              />
-            );
-          },
-        )
-      }
-    </div>
-
-    <JournalArchive posts={posts} />
+    {highlights.posts.length > 0 ? (
+      <>
+        <h1 class="section-title">{highlights.heading}</h1>
+        <div class="feature-grid">
+          {highlights.posts.map(({ id, data }) => (
+            <FeaturedCard
+              href={`/blog/${id}/`}
+              label={getBlogLabel(data.labelId).name}
+              date={data.date}
+              title={data.title}
+              description={data.description}
+              cover={data.cover}
+              publishedAt={data.publishedAt}
+            />
+          ))}
+        </div>
+        <JournalArchive posts={posts} />
+      </>
+    ) : (
+      <Panel class="journal-empty" labelledBy="journal-title">
+        <h1 id="journal-title" class="section-title">Engineering Journal</h1>
+        <p>Hier dokumentieren wir den Aufbau von ForgePool, von technischen Entscheidungen bis zu Erfahrungen aus dem Betrieb. Es sind noch keine Beiträge veröffentlicht.</p>
+      </Panel>
+    )}
 
     <NewsletterNotice />
   </section>

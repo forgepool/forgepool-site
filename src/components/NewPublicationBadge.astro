@@ -3,10 +3,11 @@ import {
   serializePublishedAt,
 } from "../lib/publicationPresentation.mjs";
 
-const {
-  publishedAt,
-  class: className,
-} = Astro.props;
+interface Props {
+  publishedAt?: Date;
+}
+
+const { publishedAt } = Astro.props;
 
 const serializedPublishedAt =
   serializePublishedAt(
@@ -15,7 +16,7 @@ const serializedPublishedAt =
 ---
 
 <span
-  class={className}
+  class="new-publication-badge"
   data-new-publication-badge
   data-published-at={serializedPublishedAt}
   hidden
@@ -23,6 +24,26 @@ const serializedPublishedAt =
 >
   Neu
 </span>
+
+<style>
+  .new-publication-badge {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    padding: .2rem .48rem;
+    border: 1px solid var(--border-panel);
+    border-radius: 999px;
+    background: var(--text-accent-on-dark);
+    color: var(--text-color);
+    font-size: .68rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: .055em;
+    text-transform: uppercase;
+  }
+
+  .new-publication-badge[hidden] { display: none; }
+</style>
 
 <script>
   import {

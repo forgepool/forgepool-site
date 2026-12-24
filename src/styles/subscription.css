@@ -1,50 +1,23 @@
-.waitlist-card {
-  border: 1px solid var(--border-panel);
-  border-radius: var(--radius-sm);
-  background: var(--surface-panel);
-  backdrop-filter: blur(7px);
-  box-shadow: var(--shadow-soft);
-  padding: clamp(1rem, 1.55vw, 1.6rem);
-  color: var(--text-color);
-}
-.card-label {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  margin-bottom: .62rem;
-  font-size: clamp(.68rem, .68vw, .84rem);
-  font-weight: 700;
-  letter-spacing: .22em;
-  text-transform: uppercase;
-}
-.label-dot {
-  width: .55rem;
-  height: .55rem;
-  border-radius: 999px;
-  background: var(--brand-blue);
-  flex: 0 0 auto;
-}
-.waitlist-card h2 {
+.subscription-notice h2 {
   margin-bottom: .65rem;
   font-size: clamp(1.32rem, 1.65vw, 1.85rem);
   line-height: 1.05;
-  letter-spacing: -0.045em;
+  letter-spacing: -.045em;
 }
-.waitlist-card p { font-size: clamp(.82rem, .82vw, .95rem); line-height: 1.24; margin-bottom: .9rem; }
-.waitlist-card p:last-child { margin-bottom: 0; }
-@media (width > 1000px) {
-  .card-label {
-    margin-bottom: .46rem;
-    font-size: clamp(.62rem, .58vw, .78rem);
-  }
 
-  .waitlist-card h2 {
+.subscription-notice > p:last-child {
+  margin: 0;
+  font-size: clamp(.82rem, .82vw, .95rem);
+  line-height: 1.24;
+}
+
+@media (width > 1000px) {
+  .subscription-notice h2 {
     margin-bottom: .48rem;
     font-size: clamp(1.2rem, 1.36vw, 1.62rem);
   }
 
-  .waitlist-card p {
-    margin-bottom: .72rem;
+  .subscription-notice > p:last-child {
     font-size: clamp(.78rem, .72vw, .88rem);
     line-height: 1.18;
   }
