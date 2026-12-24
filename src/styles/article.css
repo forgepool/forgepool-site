@@ -7,6 +7,7 @@
   background: rgba(244, 231, 200, .82);
   backdrop-filter: blur(9px);
   box-shadow: var(--shadow-soft);
+  overflow-wrap: anywhere;
 }
 
 .back-link {
@@ -55,6 +56,18 @@
   color: var(--text-color);
   font-size: clamp(.98rem, 1.05vw, 1.12rem);
   line-height: 1.65;
+}
+
+.blog-post-content a {
+  color: var(--text-color);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: .08em;
+  text-underline-offset: .16em;
+}
+
+.blog-post-content a:hover {
+  text-decoration-thickness: .14em;
 }
 
 .blog-post-content h2 {

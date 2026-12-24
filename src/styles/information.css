@@ -18,14 +18,11 @@
   margin-top: clamp(2.1rem, 3.4vw, 3.6rem);
 }
 .contact-card {
-  border: 1px solid var(--border-panel);
-  border-radius: var(--radius-sm);
-  background: rgba(244,231,200,.78);
   backdrop-filter: blur(8px);
+  box-shadow: none;
   padding: clamp(1rem, 1.5vw, 1.45rem);
 }
-.contact-card h2 { margin-bottom: .7rem; font-size: clamp(1.2rem, 1.5vw, 1.7rem); line-height: 1.05; letter-spacing: -0.045em; }
-.contact-card p { font-size: .9rem; line-height: 1.24; }
+.contact-card > p:not(.card-label) { font-size: .9rem; line-height: 1.24; }
 .contact-list { display: grid; gap: .75rem; margin-top: 1rem; }
 .contact-row {
   display: flex;
@@ -104,12 +101,7 @@
     padding: clamp(.78rem, 1.25vw, 1.18rem);
   }
 
-  .contact-card h2 {
-    font-size: clamp(1.05rem, 1.25vw, 1.42rem);
-    margin-bottom: .5rem;
-  }
-
-  .contact-card p {
+  .contact-card > p:not(.card-label) {
     font-size: clamp(.72rem, .72vw, .84rem);
     line-height: 1.18;
   }

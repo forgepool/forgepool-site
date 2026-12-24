@@ -1,0 +1,25 @@
+---
+interface Props {
+  class?: string;
+  labelledBy?: string;
+}
+
+const { class: className, labelledBy, ...attributes } = Astro.props;
+---
+
+<section {...attributes} class:list={['panel', className]} aria-labelledby={labelledBy}>
+  <slot />
+</section>
+
+<style is:global>
+  :where(.panel) {
+    min-width: 0;
+    padding: clamp(1rem, 1.55vw, 1.6rem);
+    border: 1px solid var(--border-panel);
+    border-radius: var(--radius-sm);
+    background: var(--surface-panel);
+    backdrop-filter: blur(7px);
+    box-shadow: var(--shadow-soft);
+    color: var(--text-color);
+  }
+</style>

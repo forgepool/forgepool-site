@@ -114,7 +114,7 @@
     font-size: clamp(1.08rem, 1.15vw, 1.38rem);
   }
 
-  .home-waitlist .waitlist-card p {
+  .home-waitlist .waitlist-card > p:last-child {
     font-size: .78rem;
   }
 }

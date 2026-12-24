@@ -2,7 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/information.css';
 import WaitlistCard from '../components/WaitlistCard.astro';
+import CardLabel from '../components/CardLabel.astro';
 import Icon from '../components/Icon.astro';
+import Panel from '../components/Panel.astro';
 ---
 <BaseLayout title="ForgePool Kontakt & Waitlist" background="desert" pageClass="contact-page">
   <section class="contact-content">
@@ -16,8 +18,8 @@ import Icon from '../components/Icon.astro';
         label="Launch-Benachrichtigung"
         title="Kein Update verpassen"
       />
-      <section class="contact-card">
-        <p class="card-label">Direkter Kontakt</p>
+      <Panel class="contact-card" labelledBy="direct-contact">
+        <CardLabel id="direct-contact">Direkter Kontakt</CardLabel>
         <p>Bei Fragen zum Projekt, zur Infrastruktur oder zum geplanten Stake Pool, kannst du dich direkt melden.</p>
         <div class="contact-list">
           <div class="contact-row">
@@ -28,7 +30,7 @@ import Icon from '../components/Icon.astro';
             </div>
           </div>
         </div>
-      </section>
+      </Panel>
     </div>
   </section>
 </BaseLayout>

@@ -1,5 +1,7 @@
 ---
 import '../styles/subscription.css';
+import CardLabel from './CardLabel.astro';
+import Panel from './Panel.astro';
 
 const {
   title = 'Kein Update verpassen',
@@ -7,8 +9,8 @@ const {
 } = Astro.props;
 ---
 
-<section class="waitlist-card">
-  <p class="card-label"><span class="label-dot" aria-hidden="true"></span>{label}</p>
+<Panel class="subscription-notice waitlist-card">
+  <CardLabel marked>{label}</CardLabel>
   <h2>{title}</h2>
   <p>Wir bereiten die Launch-Benachrichtigung vor. Die Anmeldung ist noch nicht verfügbar.</p>
-</section>
+</Panel>
