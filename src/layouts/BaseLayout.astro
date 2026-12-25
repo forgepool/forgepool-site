@@ -28,11 +28,11 @@ const {
   <body>
     <div class={`site-page bg-${background} ${pageClass}`}>
       <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
-      <Header />
+      <Header dark={background === 'home'} />
       <main id="main-content" tabindex="-1">
         <slot />
       </main>
-      <Footer />
+      <Footer showMotionControl={background === 'home'} />
     </div>
   </body>
 </html>
