@@ -1,10 +1,17 @@
 ---
+const { showMotionControl = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer" aria-label="Rechtliche Informationen">
   <div class="site-footer-inner">
     <span>© {year} ForgePool</span>
     <nav aria-label="Footer Navigation">
+      {showMotionControl && (
+        <button type="button" class="hero-motion-toggle" data-hero-motion-toggle hidden>
+          <span class="hero-motion-icon" aria-hidden="true"></span>
+          <span data-hero-motion-label>Animation starten</span>
+        </button>
+      )}
       <a href="/impressum/">Impressum</a>
       <a href="/datenschutz/">Datenschutz</a>
       <a href="/kontakt/">Kontakt</a>
