@@ -1,4 +1,5 @@
 ---
+const { dark = false } = Astro.props;
 const links = [
   { href: '/', label: 'Start' },
   { href: '/blog/', label: 'Blog' },
@@ -9,7 +10,7 @@ const path = Astro.url.pathname.replace(/\/?$/, '/');
 ---
 <header class="site-header" aria-label="Hauptnavigation" data-site-header>
   <a href="/" class="brand" aria-label="ForgePool Startseite">
-    <img src="/logos/forgepool-logo.svg" alt="ForgePool" width="206" height="38" />
+    <img src={dark ? "/logos/forgepool-logo-light.svg" : "/logos/forgepool-logo.svg"} alt="ForgePool" width="206" height="38" />
   </a>
 
   <button class="menu-toggle" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="primary-navigation" data-menu-toggle>

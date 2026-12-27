@@ -1,0 +1,13 @@
+---
+import '../styles/hero-scene.css';
+---
+<div class="hero-scene" aria-hidden="true" data-hero-scene>
+  <img src="/images/backgrounds/forgepool-hero-v4.webp" alt="" width="1672" height="941" fetchpriority="high" decoding="async" />
+  <canvas width="1672" height="941" hidden></canvas>
+</div>
+
+<script>
+  import { mountHeroMotion } from '../scripts/hero-motion.mjs';
+
+  mountHeroMotion(document, window);
+</script>

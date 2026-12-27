@@ -1,25 +1,32 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import '../styles/home.css';
 import ButtonLink from '../components/ButtonLink.astro';
-import WaitlistCard from '../components/WaitlistCard.astro';
+import Panel from '../components/Panel.astro';
+import HeroScene from '../components/HeroScene.astro';
+import '../styles/home.css';
 ---
 <BaseLayout title="ForgePool — Cardano Stake Pool" background="home" pageClass="home-page">
-  <section class="page-section hero-home">
-    <div class="home-copy">
+  <HeroScene />
+  <section class="hero-home" aria-labelledby="home-heading">
+    <div class="hero-copy">
       <p class="eyebrow">Cardano Stake Pool</p>
-      <h1>Ein Stake Pool.<br />Transparent betrieben.<br /><span class="highlight">Langfristig</span> gedacht</h1>
-      <p class="lead">Zuverlässige Infrastruktur, klare Kommunikation und ein nachhaltiger Beitrag zum Cardano-Netzwerk.</p>
-      <div class="hero-actions" aria-label="Primäre Aktionen">
-        <ButtonLink href="/roadmap/" variant="primary" icon="cube" label="Projekt Roadmap" />
-        <ButtonLink href="/blog/" variant="secondary" icon="logo" label="Engineering Journal" />
-      </div>
+      <h1 id="home-heading">
+        <span>Ein Stake Pool.</span>
+        <span>Transparent betrieben.</span>
+        <span>Langfristig gedacht.</span>
+      </h1>
+      <Panel class="hero-summary" aria-label="Über ForgePool">
+        <p>Zuverlässige Infrastruktur, klare Kommunikation und ein nachhaltiger Beitrag zum Cardano-Netzwerk.</p>
+        <div class="hero-actions" aria-label="Primäre Aktionen">
+          <ButtonLink href="/roadmap/" variant="primary" icon="cube" label="Projekt Roadmap" />
+          <ButtonLink href="/blog/" variant="secondary" icon="logo" label="Engineering Journal" />
+        </div>
+      </Panel>
     </div>
-    <div class="home-waitlist">
-      <WaitlistCard
-        label="Milestone 2 - Pre-Launch"
-        title="ForgePool ist noch im Aufbau."
-      />
-    </div>
+    <Panel class="hero-status" labelledBy="home-status-title">
+      <h2 id="home-status-title"><span class="status-dot" aria-hidden="true"></span>Pre-Launch</h2>
+      <p>ForgePool ist noch im Aufbau.</p>
+      <p class="status-note">Launch-Benachrichtigung in Vorbereitung.</p>
+    </Panel>
   </section>
 </BaseLayout>

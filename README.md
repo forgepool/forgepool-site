@@ -158,6 +158,32 @@ Seiten und Komponenten importieren ihre eigenen Styles. Die lokal ausgelieferte
 Inter-Schrift stammt aus [Inter v4.1](https://github.com/rsms/inter/tree/v4.1)
 und steht unter der [SIL Open Font License](public/fonts/OFL-Inter.txt).
 
+## Startseite – Hero
+
+Die Startseite verwendet dieselben öffentlichen Routen, Header-, Footer-,
+Panel- und Button-Komponenten wie die übrige Website. Die Gestaltung ist nur
+auf `home-page` begrenzt. `home.css` verantwortet die Hero-Komposition,
+`home-shell.css` die Startseiten-Variante der Seitenshell und
+`hero-scene.css` das responsive Hintergrundmotiv.
+
+`HeroScene.astro` lädt ein statisches, lokal ausgeliefertes WebP
+(`public/images/backgrounds/forgepool-hero-v4.webp`, 1672 × 941, < 500 KiB).
+Der Würfel und der Sand bleiben statisch. Die beiden lokal berechneten
+Lichteffekte befinden sich in `hero-light-effects.mjs`, die Zeitsteuerung und
+Bewegungspause in `hero-motion.mjs`. Ohne JavaScript, bei Canvas-Fehlern,
+bei pausierter Bewegung und standardmäßig bei Reduced Motion bleibt
+das Originalbild sichtbar. Hintergrundtabs stoppen die Animation;
+die sichtbare Animation ist auf circa 30 FPS begrenzt. Keine externe
+Video- oder Animationsabhängigkeit.
+
+Review: Desktop 1440 × 900 und 1280 × 600 ohne reguläres Scrollen;
+bei Zoom oder zu wenig Platz darf der Inhalt natürlich scrollen. Mobil
+u. a. 390 × 844 und die Menü-Breakpoints prüfen. Testfälle: sichtbarer
+Tastaturfokus, Escape, Tab/Shift+Tab, Kontrast über hellen Bildteilen,
+statischer Fallback, Pause, Reduced Motion, Hintergrundtab und
+Lade-/Renderleistung. `npm test` enthält die Motion-Steuerung und das
+Asset-Größenbudget; Browser-Abnahme bleibt separat erforderlich.
+
 ## Repository- und Workflow-Schutz
 
 Für `main` gilt ein aktives GitHub-Ruleset:
