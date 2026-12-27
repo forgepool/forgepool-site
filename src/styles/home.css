@@ -156,6 +156,17 @@
   .hero-status { padding: 10px 15px; }
 }
 
+/* Keep small text legible where the sunlit artwork meets the glass panels. */
+@media (min-width: 1001px) {
+  .home-page .nav-link,
+  .hero-summary > p,
+  .hero-status,
+  .home-page .site-footer-inner > span,
+  .home-page .site-footer a {
+    text-shadow: 0 0 2px #081413, 0 0 4px #081413, 0 0 6px #081413;
+  }
+}
+
 @media (max-width: 1000px) {
   .site-page.home-page {
     --hero-pad: clamp(16px,4vw,32px);
