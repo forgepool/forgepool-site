@@ -173,8 +173,8 @@
 
 .legal-card {
   border: 1px solid var(--border-panel);
-  border-radius: var(--radius-sm);
-  background: rgba(244, 231, 200, .82);
+  border-radius: var(--radius-panel);
+  background: var(--surface-panel);
   backdrop-filter: blur(9px);
   box-shadow: var(--shadow-soft);
   padding: clamp(1.1rem, 2.1vw, 2rem);
