@@ -9,7 +9,7 @@
 | `home-shell.css` | Eigene Kontrastbehandlung und Positionierung Ã¼ber dem bestehenden Hero. |
 | `public-theme.css` | Display mit Gewicht 350 und 32â€“60 px fÃ¼r leichte Ãœberschriften. FlieÃŸtext 16â€“18 px mit ZeilenhÃ¶he 1,55 und maximal 68 Zeichenbreiten. UI 16 px mit Gewicht 500. |
 | Layout | AbstÃ¤nde in rem auf einem 4-px-Raster. Seitenrand 16â€“64 px, kompakte Radien 10 px, Panels 18 px. Die 44 px MindestgrÃ¶ÃŸe lÃ¤sst Platz fÃ¼r Touch und Fokus. |
-| OberflÃ¤chen | Das bestehende Panel nutzt 6 % Cream, 24 % Kante und 3 px Blur. `data-surface="reading"` erhÃ¶ht die Deckkraft auf 94 % Petrol fÃ¼r lÃ¤ngere Texte. |
+| OberflÃ¤chen | Das bestehende Panel nutzt 4 % Cream, 22 % Kante und 1 px Blur. `data-surface="reading"` erhÃ¶ht die Deckkraft auf 94 % Petrol fÃ¼r lÃ¤ngere Texte. |
 | Licht | Szene und Kanten nutzen denselben viewportbezogenen Punkt bei 96 % / 8 %. 18 % heller Sand im Verlauf begrenzen die Aufhellung fÃ¼r lesbare Akzente. Diese CSS-NÃ¤herung muss bei spÃ¤teren Bildmotiven an deren tatsÃ¤chlichen Ausschnitt angepasst werden. |
 | Interaktion | Sand als primÃ¤re Aktion, klare Kontur als sekundÃ¤re Aktion. Cream und Petrol bilden den zweifarbigen Fokusrahmen. Die aktive Navigation trÃ¤gt eine sichtbare Kante und `aria-current`. |
 

@@ -16,15 +16,17 @@
   --ui-size: 1rem;
   --text-color: var(--text-on-dark);
   --text-accent: var(--text-accent-on-dark);
+  --text-muted: color-mix(in srgb, var(--text-on-dark) 92%, var(--brand-petrol));
   --surface-page: var(--brand-petrol);
   --surface-reading: color-mix(in srgb, var(--brand-petrol) 94%, transparent);
-  --surface-panel: color-mix(in srgb, var(--brand-cream) 6%, transparent);
-  --border-panel: color-mix(in srgb, var(--brand-cream) 24%, transparent);
+  --surface-panel: color-mix(in srgb, var(--brand-cream) 4%, transparent);
+  --border-panel: color-mix(in srgb, var(--brand-cream) 22%, transparent);
   --focus-ring: var(--brand-cream);
   --focus-halo: var(--brand-petrol);
   --status-active: var(--brand-blue);
-  --glass-blur: 3px;
+  --glass-blur: 1px;
   --light-position: 96% 8%;
+  --reflection: radial-gradient(ellipse at var(--light-position), var(--brand-cream), var(--brand-sand) 60%, transparent);
   --light: color-mix(in srgb, var(--brand-sand-light) 18%, transparent);
   --page-pad: clamp(var(--space-4), 5vw, var(--space-16));
 
@@ -60,6 +62,13 @@
 }
 
 .public-theme p { max-width: 68ch; margin-bottom: 0; }
+.public-theme .eyebrow {
+  margin-bottom: var(--space-2);
+  font-size: .875rem;
+  font-weight: 500;
+  letter-spacing: .04em;
+  text-transform: none;
+}
 .public-theme .highlight { color: var(--text-accent); }
 .public-theme .status {
   display: inline-flex;
@@ -112,29 +121,32 @@
 .public-theme .nav-link:hover,
 .public-theme .menu-toggle:hover { background-color: var(--surface-panel); }
 
-/* The scene and its reflections use the same viewport coordinates.
-   The edge is a directional approximation, independent of panel dimensions. */
+/* The scene supplies the light color and falloff. A narrow mask limits it
+   to the upper edge facing the source, without lighting the entire outline. */
 .public-theme .panel,
-.public-theme .nav-link[aria-current] {
+.public-theme .nav-link[aria-current],
+.public-theme .btn-secondary {
   border: 1px solid var(--border-panel);
   background: var(--surface-panel);
   color: inherit;
-  box-shadow: none;
   backdrop-filter: blur(var(--glass-blur));
   position: relative;
 }
 
-.public-theme .panel { padding: clamp(var(--space-4), 3vw, var(--space-8)); border-radius: var(--radius-panel); }
+.public-theme .panel { box-shadow: none; padding: clamp(var(--space-4), 3vw, var(--space-8)); border-radius: var(--radius-panel); }
 .public-theme .panel::before,
-.public-theme .nav-link[aria-current]::before {
+.public-theme .nav-link[aria-current]::before,
+.public-theme .btn-secondary::before {
   content: '';
   position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: radial-gradient(ellipse at var(--light-position), var(--brand-cream), transparent 55%) fixed;
-  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
-  mask-composite: exclude;
+  top: -1px;
+  right: var(--space-2);
+  width: min(35%, 9rem);
+  height: 7px;
+  background: var(--reflection) fixed;
+  background-color: color-mix(in srgb, var(--brand-sand) 45%, transparent);
+  mask: radial-gradient(ellipse 50% 50% at 50% 1px, black, transparent);
+  opacity: .8;
   pointer-events: none;
 }
 
@@ -147,7 +159,7 @@
 .public-theme .btn {
   min-width: 0;
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--brand-sand-light);
+  border: 1px solid var(--border-panel);
   border-radius: var(--radius-control);
   font-size: var(--ui-size);
   line-height: 1.25;
@@ -155,7 +167,8 @@
 }
 .public-theme .btn-primary { background: var(--brand-sand-light); color: var(--brand-petrol); }
 .public-theme .btn-primary:hover { background: var(--brand-cream); }
-.public-theme .btn-secondary { background: transparent; color: var(--text-color); }
+/* The existing logo asset has a petrol fill. Keep the original geometry. */
+.public-theme .btn-secondary .btn-icon img { filter: brightness(0) invert(1); }
 .public-theme .btn-secondary:hover { background: var(--surface-panel); }
 
 @media (max-width: 1000px) {
