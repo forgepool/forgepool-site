@@ -1,0 +1,213 @@
+/* Public Design System 2.0. Only BaseLayout's publicTheme opt-in sets this scope. */
+.site-page.public-theme {
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --radius-control: 10px;
+  --radius-panel: 18px;
+  --target-size: 44px;
+  --display-size: clamp(2rem, 4vw, 3.75rem);
+  --body-size: clamp(1rem, 1.2vw, 1.125rem);
+  --ui-size: 1rem;
+  --text-color: var(--text-on-dark);
+  --text-accent: var(--text-accent-on-dark);
+  --text-muted: color-mix(in srgb, var(--text-on-dark) 92%, var(--brand-petrol));
+  --surface-page: var(--brand-petrol);
+  --surface-reading: color-mix(in srgb, var(--brand-petrol) 94%, transparent);
+  --surface-panel: color-mix(in srgb, var(--brand-cream) 4%, transparent);
+  --border-panel: color-mix(in srgb, var(--brand-cream) 22%, transparent);
+  --focus-ring: var(--brand-cream);
+  --focus-halo: var(--brand-petrol);
+  --status-active: var(--brand-blue);
+  --glass-blur: 1px;
+  --light-position: 96% 8%;
+  --reflection: radial-gradient(ellipse at var(--light-position),
+    var(--brand-cream), var(--brand-sand-light) 55%, var(--brand-sand) 90%);
+  --light: color-mix(in srgb, var(--brand-sand-light) 18%, transparent);
+  --page-pad: clamp(var(--space-4), 5vw, var(--space-16));
+
+  padding: var(--space-6) var(--page-pad);
+  color: var(--text-color);
+  color-scheme: dark;
+  font-size: var(--body-size);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  background: radial-gradient(ellipse at var(--light-position), var(--light), transparent 58%)
+    fixed var(--surface-page);
+}
+
+.public-theme .page-section {
+  display: grid;
+  gap: var(--space-8);
+  padding-block: clamp(var(--space-8), 6vw, var(--space-16));
+}
+
+.public-theme h1 {
+  font-size: var(--display-size);
+  font-weight: 350;
+  letter-spacing: -.035em;
+  line-height: 1.12;
+  margin-bottom: var(--space-4);
+}
+
+.public-theme h2 {
+  font-size: clamp(1.375rem, 2vw, 1.875rem);
+  font-weight: 400;
+  line-height: 1.25;
+  margin-bottom: var(--space-3);
+}
+
+.public-theme p { max-width: 68ch; margin-bottom: 0; }
+.public-theme .eyebrow {
+  margin-bottom: var(--space-2);
+  font-size: .875rem;
+  font-weight: 500;
+  letter-spacing: .04em;
+  text-transform: none;
+}
+.public-theme .highlight { color: var(--text-accent); }
+.public-theme .status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--ui-size);
+  font-weight: 500;
+}
+.public-theme .status-active::before {
+  content: '';
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: var(--status-active);
+}
+
+.public-theme .site-header,
+.public-theme .site-footer-inner {
+  position: relative;
+  inset: auto;
+  width: min(100%, var(--content-max));
+  margin-inline: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.public-theme .site-footer { color: inherit; font-size: .875rem; }
+.public-theme .site-footer a { display: inline-flex; align-items: center; }
+.public-theme .nav-link,
+.public-theme .menu-toggle,
+.public-theme .site-footer a,
+.public-theme .btn {
+  min-height: var(--target-size);
+  font-weight: 500;
+}
+
+.public-theme .nav-link,
+.public-theme .menu-toggle {
+  font-size: var(--ui-size);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: inherit;
+  background: none;
+}
+
+.public-theme .menu-toggle { width: var(--target-size); border-color: var(--border-panel); }
+.public-theme .nav-link:hover,
+.public-theme .menu-toggle:hover { background-color: var(--surface-panel); }
+
+/* Both layers sample the same viewport light. The masks shape the reflection
+   locally, so the highlight stays on the glass when the layout wraps. */
+.public-theme .panel,
+.public-theme .nav-link[aria-current],
+.public-theme .btn-secondary {
+  border: 1px solid var(--border-panel);
+  background: var(--surface-panel);
+  color: inherit;
+  backdrop-filter: blur(var(--glass-blur));
+  position: relative;
+}
+
+.public-theme .panel { box-shadow: none; padding: clamp(var(--space-4), 3vw, var(--space-8)); border-radius: var(--radius-panel); }
+.public-theme .panel:not([data-surface="reading"]) {
+  --glint-inset: clamp(24px, 12%, 52px);
+  --glint-height: 22px;
+}
+
+/* Without mask compositing the reflection would cover the entire glass. */
+@supports (mask-composite: intersect) and (mask-image: radial-gradient(black, transparent)) {
+  .public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::before,
+  .public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    background: var(--reflection) fixed;
+    background-color: var(--brand-sand);
+  }
+
+  /* Follow the rounded border and fade out toward the lower left. */
+  .public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::before {
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    mask:
+      radial-gradient(ellipse 75% 85% at 92% 0%, black, transparent 90%),
+      linear-gradient(black 0 0) content-box,
+      linear-gradient(black 0 0);
+    mask-composite: intersect, exclude;
+    opacity: .65;
+  }
+
+  /* A one-pixel core, a narrow streak and a soft halo share one center. */
+  .public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::after {
+    --inset: var(--glint-inset, 14px);
+    height: var(--glint-height, 10px);
+    top: calc(var(--glint-height, 10px) / -2);
+    right: var(--inset);
+    width: calc(2 * var(--inset));
+    transform: translateX(50%);
+    mask:
+      radial-gradient(ellipse 6px 1px, black 45%, transparent),
+      radial-gradient(ellipse 48% 1.5px, black 8%, transparent),
+      radial-gradient(ellipse 38% 50%, rgb(0 0 0 / 30%), transparent);
+  }
+}
+
+.public-theme .panel[data-surface="reading"] {
+  background: var(--surface-reading);
+  backdrop-filter: none;
+}
+
+.public-theme .btn {
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius-control);
+  font-size: var(--ui-size);
+  line-height: 1.25;
+  text-align: center;
+}
+.public-theme .btn-primary { background: var(--brand-sand-light); color: var(--brand-petrol); }
+.public-theme .btn-primary:hover { background: var(--brand-cream); }
+/* The existing logo asset has a petrol fill. Keep the original geometry. */
+.public-theme .btn-secondary .btn-icon img { filter: brightness(0) invert(1); }
+.public-theme .btn-secondary:hover { background: var(--surface-panel); }
+
+@media (max-width: 1000px) {
+  .public-theme .nav-links {
+    left: 0;
+    width: 100%;
+    max-height: calc(100svh - 100px);
+    overflow-y: auto;
+    scroll-padding-block: var(--space-2);
+    background: var(--surface-page);
+    border-color: var(--border-panel);
+    border-radius: var(--radius-control);
+  }
+}

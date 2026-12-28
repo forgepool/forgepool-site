@@ -1,4 +1,4 @@
-/* Only the homepage changes its shell appearance; other routes keep theirs. */
+/* The hero has an in-flow header and its own contrast treatment. */
 .home-page .site-header {
   position: relative;
   inset: auto;
@@ -12,22 +12,12 @@
   background: linear-gradient(90deg,rgba(13,34,32,.27),rgba(36,59,58,.12) 48%,rgba(35,47,38,.37));
 }
 
-.home-page .brand img { width: clamp(154px,12.4vw,206px); }
-.home-page .nav-links { gap: clamp(10px,2vw,34px); }
-
 .home-page .nav-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  padding: 8px 16px;
-  border-radius: 8px;
   color: var(--text-on-dark);
   font-size: clamp(14px,1.1vw,18px);
   font-weight: 550;
   line-height: 1.25;
   white-space: nowrap;
-  text-align: center;
   text-shadow: 0 1px 5px rgba(8,20,19,.78);
 }
 
@@ -48,16 +38,11 @@
   width: 100%;
   margin: 0;
   padding: 0;
-  gap: 20px;
   border: 0;
   border-radius: 0;
   background: transparent;
   backdrop-filter: none;
 }
-
-.home-page .site-footer nav { gap: 12px 18px; justify-content: flex-end; }
-.home-page .site-footer a { font-weight: 400; }
-.home-page .site-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .hero-motion-toggle {
   display: inline-flex;
@@ -95,7 +80,6 @@
     border-radius: 13px;
     background: linear-gradient(90deg,rgba(24,44,40,.35),rgba(24,44,40,.43));
   }
-  .home-page .brand img { width: min(165px,48vw); }
   .home-page .menu-toggle {
     width: 42px;
     height: 42px;
@@ -115,8 +99,4 @@
     border-radius: 12px;
     background: rgba(26,46,43,.98);
   }
-
-  .home-page .nav-link { font-size: 16px; padding: 12px; justify-content: flex-start; text-align: left; }
-  .home-page .site-footer .site-footer-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .home-page .site-footer nav { justify-content: flex-start; gap: 12px 15px; }
 }
