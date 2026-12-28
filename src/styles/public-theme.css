@@ -140,40 +140,43 @@
   --glint-height: 22px;
 }
 
-.public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::before,
-.public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  background: var(--reflection) fixed;
-  background-color: var(--brand-sand);
-}
+/* Without mask compositing the reflection would cover the entire glass. */
+@supports (mask-composite: intersect) and (mask-image: radial-gradient(black, transparent)) {
+  .public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::before,
+  .public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    background: var(--reflection) fixed;
+    background-color: var(--brand-sand);
+  }
 
-/* Follow the rounded border and fade out toward the lower left. */
-.public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::before {
-  inset: -1px;
-  padding: 1px;
-  border-radius: inherit;
-  mask:
-    radial-gradient(ellipse 75% 85% at 92% 0%, black, transparent 90%),
-    linear-gradient(black 0 0) content-box,
-    linear-gradient(black 0 0);
-  mask-composite: intersect, exclude;
-  opacity: .65;
-}
+  /* Follow the rounded border and fade out toward the lower left. */
+  .public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::before {
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    mask:
+      radial-gradient(ellipse 75% 85% at 92% 0%, black, transparent 90%),
+      linear-gradient(black 0 0) content-box,
+      linear-gradient(black 0 0);
+    mask-composite: intersect, exclude;
+    opacity: .65;
+  }
 
-/* A one-pixel core, a narrow streak and a soft halo share one center. */
-.public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::after {
-  --inset: var(--glint-inset, 14px);
-  height: var(--glint-height, 10px);
-  top: calc(var(--glint-height, 10px) / -2);
-  right: var(--inset);
-  width: calc(2 * var(--inset));
-  transform: translateX(50%);
-  mask:
-    radial-gradient(ellipse 6px 1px, black 45%, transparent),
-    radial-gradient(ellipse 48% 1.5px, black 8%, transparent),
-    radial-gradient(ellipse 38% 50%, rgb(0 0 0 / 30%), transparent);
+  /* A one-pixel core, a narrow streak and a soft halo share one center. */
+  .public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::after {
+    --inset: var(--glint-inset, 14px);
+    height: var(--glint-height, 10px);
+    top: calc(var(--glint-height, 10px) / -2);
+    right: var(--inset);
+    width: calc(2 * var(--inset));
+    transform: translateX(50%);
+    mask:
+      radial-gradient(ellipse 6px 1px, black 45%, transparent),
+      radial-gradient(ellipse 48% 1.5px, black 8%, transparent),
+      radial-gradient(ellipse 38% 50%, rgb(0 0 0 / 30%), transparent);
+  }
 }
 
 .public-theme .panel[data-surface="reading"] {
