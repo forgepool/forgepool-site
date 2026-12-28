@@ -12,13 +12,12 @@
   --text-accent-on-dark: #C1D8EE;
   --surface-page: var(--brand-sand-light);
   --surface-action: var(--brand-petrol);
-  --surface-panel: color-mix(in srgb, var(--brand-sand-light) 88%, transparent);
-  --surface-navigation: color-mix(in srgb, var(--brand-sand-light) 68%, transparent);
+  --surface-panel: color-mix(in srgb, var(--brand-sand-light) 78%, transparent);
+  --surface-navigation: color-mix(in srgb, var(--brand-sand) 42%, transparent);
   --border-panel: color-mix(in srgb, var(--brand-petrol) 32%, transparent);
   --focus-ring: var(--brand-petrol);
   --focus-halo: var(--brand-cream);
   --shadow-soft: 0 20px 56px rgba(36, 59, 58, 0.10);
-  --radius-panel: 14px;
   --radius-sm: 8px;
   --page-pad: clamp(1rem, 2.4vw, 2.6rem);
   --content-max: 1640px;

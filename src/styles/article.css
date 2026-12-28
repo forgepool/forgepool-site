@@ -3,8 +3,8 @@
   margin: clamp(2rem, 5vh, 4rem) auto 0;
   padding: clamp(1.1rem, 2.1vw, 2rem);
   border: 1px solid var(--border-panel);
-  border-radius: var(--radius-panel);
-  background: var(--surface-panel);
+  border-radius: var(--radius-sm);
+  background: rgba(244, 231, 200, .82);
   backdrop-filter: blur(9px);
   box-shadow: var(--shadow-soft);
   overflow-wrap: anywhere;

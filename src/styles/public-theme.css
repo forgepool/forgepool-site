@@ -1,0 +1,172 @@
+/* Public Design System 2.0. Only BaseLayout's publicTheme opt-in sets this scope. */
+.site-page.public-theme {
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --radius-control: 10px;
+  --radius-panel: 18px;
+  --target-size: 44px;
+  --display-size: clamp(2rem, 4vw, 3.75rem);
+  --body-size: clamp(1rem, 1.2vw, 1.125rem);
+  --ui-size: 1rem;
+  --text-color: var(--text-on-dark);
+  --text-accent: var(--text-accent-on-dark);
+  --surface-page: var(--brand-petrol);
+  --surface-reading: color-mix(in srgb, var(--brand-petrol) 94%, transparent);
+  --surface-panel: color-mix(in srgb, var(--brand-cream) 6%, transparent);
+  --border-panel: color-mix(in srgb, var(--brand-cream) 24%, transparent);
+  --focus-ring: var(--brand-cream);
+  --focus-halo: var(--brand-petrol);
+  --status-active: var(--brand-blue);
+  --glass-blur: 3px;
+  --light-position: 96% 8%;
+  --light: color-mix(in srgb, var(--brand-sand-light) 18%, transparent);
+  --page-pad: clamp(var(--space-4), 5vw, var(--space-16));
+
+  padding: var(--space-6) var(--page-pad);
+  color: var(--text-color);
+  color-scheme: dark;
+  font-size: var(--body-size);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  background: radial-gradient(ellipse at var(--light-position), var(--light), transparent 58%)
+    fixed var(--surface-page);
+}
+
+.public-theme .page-section {
+  display: grid;
+  gap: var(--space-8);
+  padding-block: clamp(var(--space-8), 6vw, var(--space-16));
+}
+
+.public-theme h1 {
+  font-size: var(--display-size);
+  font-weight: 350;
+  letter-spacing: -.035em;
+  line-height: 1.12;
+  margin-bottom: var(--space-4);
+}
+
+.public-theme h2 {
+  font-size: clamp(1.375rem, 2vw, 1.875rem);
+  font-weight: 400;
+  line-height: 1.25;
+  margin-bottom: var(--space-3);
+}
+
+.public-theme p { max-width: 68ch; margin-bottom: 0; }
+.public-theme .highlight { color: var(--text-accent); }
+.public-theme .status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--ui-size);
+  font-weight: 500;
+}
+.public-theme .status-active::before {
+  content: '';
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: var(--status-active);
+}
+
+.public-theme .site-header,
+.public-theme .site-footer-inner {
+  position: relative;
+  inset: auto;
+  width: min(100%, var(--content-max));
+  margin-inline: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.public-theme .site-footer { color: inherit; font-size: .875rem; }
+.public-theme .site-footer a { display: inline-flex; align-items: center; }
+.public-theme .nav-link,
+.public-theme .menu-toggle,
+.public-theme .site-footer a,
+.public-theme .btn {
+  min-height: var(--target-size);
+  font-weight: 500;
+}
+
+.public-theme .nav-link,
+.public-theme .menu-toggle {
+  font-size: var(--ui-size);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: inherit;
+  background: none;
+}
+
+.public-theme .menu-toggle { width: var(--target-size); border-color: var(--border-panel); }
+.public-theme .nav-link:hover,
+.public-theme .menu-toggle:hover { background-color: var(--surface-panel); }
+
+/* The scene and its reflections use the same viewport coordinates.
+   The edge is a directional approximation, independent of panel dimensions. */
+.public-theme .panel,
+.public-theme .nav-link[aria-current] {
+  border: 1px solid var(--border-panel);
+  background: var(--surface-panel);
+  color: inherit;
+  box-shadow: none;
+  backdrop-filter: blur(var(--glass-blur));
+  position: relative;
+}
+
+.public-theme .panel { padding: clamp(var(--space-4), 3vw, var(--space-8)); border-radius: var(--radius-panel); }
+.public-theme .panel::before,
+.public-theme .nav-link[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(ellipse at var(--light-position), var(--brand-cream), transparent 55%) fixed;
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.public-theme .panel[data-surface="reading"] {
+  background: var(--surface-reading);
+  backdrop-filter: none;
+}
+.public-theme .panel[data-surface="reading"]::before { content: none; }
+
+.public-theme .btn {
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--brand-sand-light);
+  border-radius: var(--radius-control);
+  font-size: var(--ui-size);
+  line-height: 1.25;
+  text-align: center;
+}
+.public-theme .btn-primary { background: var(--brand-sand-light); color: var(--brand-petrol); }
+.public-theme .btn-primary:hover { background: var(--brand-cream); }
+.public-theme .btn-secondary { background: transparent; color: var(--text-color); }
+.public-theme .btn-secondary:hover { background: var(--surface-panel); }
+
+@media (max-width: 1000px) {
+  .public-theme .nav-links {
+    left: 0;
+    width: 100%;
+    max-height: calc(100svh - 100px);
+    overflow-y: auto;
+    scroll-padding-block: var(--space-2);
+    background: var(--surface-page);
+    border-color: var(--border-panel);
+    border-radius: var(--radius-control);
+  }
+}
