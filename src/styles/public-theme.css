@@ -26,7 +26,8 @@
   --status-active: var(--brand-blue);
   --glass-blur: 1px;
   --light-position: 96% 8%;
-  --reflection: radial-gradient(ellipse at var(--light-position), var(--brand-cream), var(--brand-sand) 60%, transparent);
+  --reflection: radial-gradient(ellipse at var(--light-position),
+    var(--brand-cream), var(--brand-sand-light) 55%, var(--brand-sand) 90%);
   --light: color-mix(in srgb, var(--brand-sand-light) 18%, transparent);
   --page-pad: clamp(var(--space-4), 5vw, var(--space-16));
 
@@ -121,8 +122,8 @@
 .public-theme .nav-link:hover,
 .public-theme .menu-toggle:hover { background-color: var(--surface-panel); }
 
-/* The scene supplies the light color and falloff. A narrow mask limits it
-   to the upper edge facing the source, without lighting the entire outline. */
+/* Both layers sample the same viewport light. The masks shape the reflection
+   locally, so the highlight stays on the glass when the layout wraps. */
 .public-theme .panel,
 .public-theme .nav-link[aria-current],
 .public-theme .btn-secondary {
@@ -134,27 +135,51 @@
 }
 
 .public-theme .panel { box-shadow: none; padding: clamp(var(--space-4), 3vw, var(--space-8)); border-radius: var(--radius-panel); }
-.public-theme .panel::before,
-.public-theme .nav-link[aria-current]::before,
-.public-theme .btn-secondary::before {
+.public-theme .panel:not([data-surface="reading"]) {
+  --glint-inset: clamp(24px, 12%, 52px);
+  --glint-height: 22px;
+}
+
+.public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::before,
+.public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::after {
   content: '';
   position: absolute;
-  top: -1px;
-  right: var(--space-2);
-  width: min(35%, 9rem);
-  height: 7px;
-  background: var(--reflection) fixed;
-  background-color: color-mix(in srgb, var(--brand-sand) 45%, transparent);
-  mask: radial-gradient(ellipse 50% 50% at 50% 1px, black, transparent);
-  opacity: .8;
   pointer-events: none;
+  background: var(--reflection) fixed;
+  background-color: var(--brand-sand);
+}
+
+/* Follow the rounded border and fade out toward the lower left. */
+.public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::before {
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  mask:
+    radial-gradient(ellipse 75% 85% at 92% 0%, black, transparent 90%),
+    linear-gradient(black 0 0) content-box,
+    linear-gradient(black 0 0);
+  mask-composite: intersect, exclude;
+  opacity: .65;
+}
+
+/* A one-pixel core, a narrow streak and a soft halo share one center. */
+.public-theme :is(.panel:not([data-surface="reading"]), .nav-link[aria-current], .btn-secondary)::after {
+  --inset: var(--glint-inset, 14px);
+  height: var(--glint-height, 10px);
+  top: calc(var(--glint-height, 10px) / -2);
+  right: var(--inset);
+  width: calc(2 * var(--inset));
+  transform: translateX(50%);
+  mask:
+    radial-gradient(ellipse 6px 1px, black 45%, transparent),
+    radial-gradient(ellipse 48% 1.5px, black 8%, transparent),
+    radial-gradient(ellipse 38% 50%, rgb(0 0 0 / 30%), transparent);
 }
 
 .public-theme .panel[data-surface="reading"] {
   background: var(--surface-reading);
   backdrop-filter: none;
 }
-.public-theme .panel[data-surface="reading"]::before { content: none; }
 
 .public-theme .btn {
   min-width: 0;
