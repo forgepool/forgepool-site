@@ -1,7 +1,9 @@
 import { project } from './camera.mjs';
+import { paths } from './paths.mjs';
 
-// World-space endpoints from the V7 export, in route order.
-export const route = [
+// The recessed centerline and the original V7 timing reference are distinct.
+export const route = paths[0].slice(0, 5);
+const timing = [
   [-.22, -1.006, 1],
   [-.22, -1.006, -.31],
   [1.006, -1.006, -.31],
@@ -17,9 +19,9 @@ const margin = 100 * 760 / 1254;
 
 // Keep V7's apparent speed through the perspective foreshortening.
 export const distances = [0];
-for (let i = 1; i < route.length; i++) {
-  const [x, y] = project(route[i]);
-  const [a, b] = project(route[i - 1]);
+for (let i = 1; i < timing.length; i++) {
+  const [x, y] = project(timing[i]);
+  const [a, b] = project(timing[i - 1]);
   distances.push(distances[i - 1] + Math.hypot(x - a, y - b));
 }
 export const length = distances.at(-1);
@@ -33,9 +35,16 @@ export function heads(time) {
 // carries the local light halo and is depth-tested against the stone.
 export function seamMesh() {
   const vertices = [];
-  for (let i = 1; i < route.length; i++) {
-    const start = route[i - 1];
-    const end = route[i];
+  for (const path of paths) appendPath(vertices, path);
+  return new Float32Array(vertices);
+}
+
+function appendPath(vertices, path) {
+  for (let i = 1; i < path.length; i++) {
+    // At distance zero the V7 envelope is closed. Keep both returns static.
+    const moving = path === paths[0] && i < route.length;
+    const start = path[i - 1];
+    const end = path[i];
     const axis = end.findIndex((value, j) => value !== start[j]);
     for (let side = 0; side < 12; side++) {
       const a = [i - 1, side];
@@ -47,9 +56,8 @@ export function seamMesh() {
         const normal = [0, 0, 0];
         normal[(axis + 1) % 3] = Math.cos(angle);
         normal[(axis + 2) % 3] = Math.sin(angle);
-        vertices.push(...route[point], ...normal, distances[point]);
+        vertices.push(...path[point], ...normal, moving ? distances[point] : 0);
       }
     }
   }
-  return new Float32Array(vertices);
 }

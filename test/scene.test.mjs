@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { defaultLight, lightAt, lightPosition, project, scenePoint } from '../src/scripts/scene/camera.mjs';
+import { paths } from '../src/scripts/scene/paths.mjs';
 import { heads, length, period, route, seamMesh } from '../src/scripts/scene/emission.mjs';
 import { createMotion, reflection } from '../src/scripts/scene/lighting.mjs';
 import { startScene } from '../src/scripts/scene/controller.mjs';
@@ -71,15 +72,16 @@ test('a glass highlight follows the perimeter and fades at the centre', () => {
 });
 
 test('V7 projection and tube endpoints register on all four joints', () => {
+  // Recessing the source moves its projection by less than one native pixel.
   const reference = [
     [228.519, 168.604], [224.233, 392.019], [398.811, 334.352],
     [572.919, 410.498], [567.688, 189.805],
   ];
   const tube = seamMesh();
   const stride = 7 * 12 * 6;
-  assert.equal(tube.length, 4 * stride);
+  assert.equal(tube.length, 14 * stride);
   route.forEach((point, i) => {
-    project(point).forEach((value, axis) => near(value, reference[i][axis]));
+    project(point).forEach((value, axis) => near(value, reference[i][axis], .8));
     const index = i === 4 ? 3 * stride + 7 : i * stride;
     point.forEach((value, axis) => near(tube[index + axis], value));
     if (i > 0) near(tube[(i - 1) * stride + 13], tube[index + 6]);
@@ -87,12 +89,55 @@ test('V7 projection and tube endpoints register on all four joints', () => {
   near(length, 818.097);
 });
 
+test('B has two closed recessed paths and only four moving segments', () => {
+  assert.deepEqual(paths.map(p => p.length), [7, 9]);
+  const faces = new Set();
+  for (const path of paths) {
+    assert.deepEqual(path[0], path.at(-1));
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i];
+      assert.equal(a.filter((x, j) => x !== b[j]).length, 1);
+      const mid = a.map((x, j) => (x + b[j]) / 2);
+      near(Math.max(...mid.map(Math.abs)), 1.001);
+      mid.forEach((v, j) => {
+        if (Math.abs(v) === 1.001) faces.add(j * 2 + Number(v > 0));
+      });
+    }
+  }
+  assert.equal(faces.size, 6);
+  const tube = seamMesh();
+  for (let i = 4 * 12 * 6 * 7 + 6; i < tube.length; i += 7) assert.equal(tube[i], 0);
+});
+
+test('packed stone remains closed and consistently wound across UV seams', () => {
+  const file = new URL('../src/assets/scene/slate.bin', import.meta.url);
+  const { vertices, indices } = decodeMesh(Uint8Array.from(gunzipSync(readFileSync(file))).buffer);
+  const view = new DataView(vertices.buffer, vertices.byteOffset, vertices.byteLength);
+  const points = Array.from({ length: vertices.length / 16 }, (_, i) =>
+    [0, 2, 4].map(j => view.getInt16(i * 16 + j, true)).join(','));
+  const edges = new Map();
+  for (let i = 0; i < indices.length; i += 3) {
+    for (let j = 0; j < 3; j++) {
+      const a = points[indices[i + j]], b = points[indices[i + (j + 1) % 3]];
+      assert.notEqual(a, b);
+      const id = a < b ? a + '/' + b : b + '/' + a;
+      const direction = a < b ? 1 : -1;
+      if (edges.has(id)) {
+        assert.equal(edges.get(id), -direction);
+        edges.set(id, 0);
+      } else edges.set(id, direction);
+    }
+  }
+  assert.ok([...edges.values()].every(value => value === 0));
+  assert.equal(new Set(points).size - edges.size + indices.length / 3, 2);
+});
+
 test('the evaluated mesh fits the frozen camera and rejects corrupt data', () => {
   const file = new URL('../src/assets/scene/slate.bin', import.meta.url);
   const data = Uint8Array.from(gunzipSync(readFileSync(file))).buffer;
   const mesh = decodeMesh(data);
-  assert.equal(mesh.indices.length / 3, 100592);
-  assert.equal(mesh.indices.reduce((max, index) => Math.max(max, index)), 57426);
+  assert.equal(mesh.indices.length / 3, 42612);
+  assert.equal(mesh.indices.reduce((max, index) => Math.max(max, index)), 28939);
   const sides = new Set();
   const positions = new DataView(mesh.vertices.buffer, mesh.vertices.byteOffset, mesh.vertices.byteLength);
   const bounds = [Infinity, Infinity, -Infinity, -Infinity];
