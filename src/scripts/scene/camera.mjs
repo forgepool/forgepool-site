@@ -13,7 +13,8 @@ export const view = [sin * run, -cos * run, rise];
 export const distance = 17.655;
 export const camera = view.map(value => value * distance);
 export const focal = 760 * 151.3 / 36;
-export const scale = 460 / 526;
+// The complete AP2 silhouette spans 530.787 native pixels at the V5 camera.
+export const scale = 460 / 530.787;
 export const origin = [796 - 379 * scale, 458 - 366 * scale];
 
 const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);

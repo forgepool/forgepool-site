@@ -21,7 +21,7 @@ export function startScene(stage, button, options = {}) {
   const low = options.low ?? (!pointer.matches || navigator.hardwareConcurrency <= 4);
   const preset = options.light ?? defaultLight;
   let motion = createMotion(preset);
-  const surfaces = [...page.querySelectorAll('.panel, .nav-link[aria-current], .btn-secondary')];
+  const surfaces = [...page.querySelectorAll('.panel, .nav-link[aria-current]')];
   let light = preset;
   let time = options.time ?? 0;
   let renderer, request, pending, last;
@@ -33,12 +33,15 @@ export function startScene(stage, button, options = {}) {
     const left = rect.left + rect.width * x;
     const top = rect.top + rect.height * y;
     const reflections = surfaces.map(surface =>
-      reflection(left, top, rect, surface.getBoundingClientRect()));
+      reflection(left, top, rect, surface.getBoundingClientRect(),
+        parseFloat(getComputedStyle(surface).borderTopLeftRadius)));
     page.style.setProperty('--light-position', `${left}px ${top}px`);
     surfaces.forEach((surface, i) => {
-      const { side, strength } = reflections[i];
-      surface.style.setProperty('--glint-side', `${side * 100}%`);
-      surface.style.setProperty('--glint-strength', String(strength));
+      const glint = reflections[i];
+      surface.style.setProperty('--glint-x', `${glint.x}px`);
+      surface.style.setProperty('--glint-y', `${glint.y}px`);
+      surface.style.setProperty('--glint-angle', `${glint.angle}rad`);
+      surface.style.setProperty('--glint-strength', String(glint.strength));
     });
   }
 
@@ -83,8 +86,9 @@ export function startScene(stage, button, options = {}) {
     }
     page.style.removeProperty('--light-position');
     for (const surface of surfaces) {
-      surface.style.removeProperty('--glint-side');
-      surface.style.removeProperty('--glint-strength');
+      for (const name of ['x', 'y', 'angle', 'strength']) {
+        surface.style.removeProperty('--glint-' + name);
+      }
     }
   }
 

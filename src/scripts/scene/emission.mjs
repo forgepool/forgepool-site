@@ -16,7 +16,7 @@ const offset = 6.6;
 const margin = 100 * 760 / 1254;
 
 // Keep V7's apparent speed through the perspective foreshortening.
-const distances = [0];
+export const distances = [0];
 for (let i = 1; i < route.length; i++) {
   const [x, y] = project(route[i]);
   const [a, b] = project(route[i - 1]);

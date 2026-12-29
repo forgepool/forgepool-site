@@ -52,11 +52,11 @@ const placement = {
   :global(.site-page.scene-preview) {
     position: relative;
     isolation: isolate;
-    --glass-blur: 8px;
+    --glass-blur: 3px;
     --light-position: 96% 28%;
-    --surface-panel: linear-gradient(160deg, rgb(36 59 58 / 36%), rgb(36 59 58 / 48%) 40%,
-      rgb(36 59 58 / 29%) 75%, rgb(36 59 58 / 23%));
-    --border-panel: rgb(249 236 201 / 45%);
+    --surface-panel: linear-gradient(160deg, rgb(36 59 58 / 13%), rgb(36 59 58 / 22%) 40%,
+      rgb(36 59 58 / 12%) 75%, rgb(36 59 58 / 8%));
+    --border-panel: rgb(249 236 201 / 46%);
   }
   .backdrop {
     position: absolute;
@@ -84,6 +84,10 @@ const placement = {
     width: min(27vw, 405px);
     margin-bottom: 8svh;
     min-height: 210px;
+    backdrop-filter: blur(var(--glass-blur)) brightness(.86);
+    background:
+      radial-gradient(ellipse 105% 62% at 27% 38%, rgb(13 27 26 / 69%) 22%, transparent 90%),
+      var(--surface-panel);
   }
   h1 { font-size: clamp(1.75rem, 2.5vw, 2.5rem); }
   button { margin-top: var(--space-4); cursor: pointer; }
@@ -92,19 +96,38 @@ const placement = {
     min-height: 44px;
   }
   button[hidden] { display: inline-flex; visibility: hidden; }
-  :global(.scene-preview.public-theme :is(.panel, .nav-link[aria-current], .btn-secondary)::before) {
-    mask:
-      radial-gradient(ellipse 75% 85% at var(--glint-side, 96%) 0%, black, transparent 90%),
-      linear-gradient(black 0 0) content-box,
-      linear-gradient(black 0 0);
-    mask-composite: intersect, exclude;
-    opacity: var(--glint-strength, .8);
+  :global(.scene-preview.public-theme .btn-secondary::before),
+  :global(.scene-preview.public-theme .btn-secondary::after) { content: none; }
+  :global(.scene-preview.public-theme) button.btn:hover { background: color-mix(in srgb, var(--brand-petrol), var(--brand-cream) 12%); }
+  :global(.scene-preview.public-theme :is(.panel, .nav-link[aria-current])::before) {
+    background: radial-gradient(ellipse 52px 44px at var(--glint-x, 90%) var(--glint-y, 0px),
+      var(--brand-cream), transparent);
+    mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    mask-composite: exclude;
+    opacity: calc(.5 * var(--glint-strength, .6));
   }
-  :global(.scene-preview.public-theme :is(.panel, .nav-link[aria-current], .btn-secondary)::after) {
-    left: clamp(var(--inset), var(--glint-side, 96%), 100% - var(--inset));
+  :global(.scene-preview.public-theme :is(.panel, .nav-link[aria-current])::after) {
+    width: 52px;
+    height: 22px;
+    left: calc(var(--glint-x, 90%) - 1px);
+    top: calc(var(--glint-y, 0px) - 1px);
     right: auto;
-    transform: translateX(-50%);
-    opacity: var(--glint-strength, .8);
+    transform: translate(-50%, -50%) rotate(var(--glint-angle, 0rad));
+    background: var(--brand-cream);
+    mask: radial-gradient(ellipse 6px 1.2px, white 35%, transparent),
+      radial-gradient(ellipse 18px 1px, #fffc, transparent),
+      radial-gradient(ellipse 22px 10px, #fff5, transparent);
+    opacity: calc(.42 * var(--glint-strength, .65));
+  }
+  :global(.scene-preview.public-theme .nav-link[aria-current]::after) {
+    opacity: calc(.28 * var(--glint-strength, .65));
+    width: 14px;
+    height: 10px;
+    mask: radial-gradient(ellipse 3px 1px, white, transparent),
+      radial-gradient(ellipse 7px 5px, #fff5, transparent);
+  }
+  :global(.scene-preview.public-theme .nav-link[aria-current]) {
+    backdrop-filter: blur(3px) brightness(.82);
   }
   @media (max-width: 1000px) {
     .scene {

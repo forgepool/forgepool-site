@@ -39,11 +39,41 @@ export function createMotion(initial) {
   };
 }
 
-export function reflection(x, y, stage, surface) {
-  const dx = (x - surface.left - surface.width / 2) / stage.width;
-  const dy = (y - surface.top) / stage.height;
-  // The rounded top edge reflects a broad range of horizontal angles.
-  const side = .5 + .43 * Math.tanh(2.4 * dx);
-  const strength = .28 + .62 / (1 + 2 * dx * dx + 3 * dy * dy);
-  return { side, strength };
+// Intersect the ray from the glass centre to the key with a rounded
+// rectangle. Fade near the centre, where the edge direction is undefined.
+export function reflection(x, y, stage, surface, radius) {
+  const w = surface.width / 2;
+  const h = surface.height / 2;
+  const dx = x - surface.left - w;
+  const dy = y - surface.top - h;
+  const distance = Math.hypot(dx, dy);
+  if (!w || !h || !distance) return { x: 0, y: 0, angle: 0, strength: 0 };
+
+  const r = Math.min(radius, w, h);
+  const factor = 1 / Math.max(Math.abs(dx) / w, Math.abs(dy) / h);
+  let u = Math.abs(dx) * factor;
+  let v = Math.abs(dy) * factor;
+  let nx = Math.max(0, u - w + r);
+  let ny = Math.max(0, v - h + r);
+  if (nx > 0 && ny > 0) {
+    // At a corner, use the outer intersection with the radius circle.
+    const a = u * u + v * v;
+    const b = u * nx + v * ny;
+    const t = (b - Math.sqrt(Math.max(0, b * b - a * (nx * nx + ny * ny - r * r)))) / a;
+    u *= 1 - t;
+    v *= 1 - t;
+    nx = u - w + r;
+    ny = v - h + r;
+  } else {
+    nx = u >= w - .001 ? 1 : 0;
+    ny = 1 - nx;
+  }
+  const fade = Math.min(1, distance / Math.min(w, h));
+  const range = Math.hypot(dx / stage.width, dy / stage.height);
+  return {
+    x: w + Math.sign(dx) * u,
+    y: h + Math.sign(dy) * v,
+    angle: Math.atan2(ny * Math.sign(dy), nx * Math.sign(dx)) + Math.PI / 2,
+    strength: fade / (1 + 1.6 * range * range),
+  };
 }

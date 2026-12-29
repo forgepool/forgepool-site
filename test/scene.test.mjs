@@ -48,14 +48,26 @@ test('motion stays on the outer sphere and limits speed and acceleration', () =>
 
 test('glass highlights depend on surface bounds and track page offsets', () => {
   const stage = { width: 1586, height: 992 };
-  const nav = { left: 1020, top: 30, width: 82 };
-  const panel = { left: 1117, top: 670, width: 405 };
+  const nav = { left: 1020, top: 30, width: 82, height: 44 };
+  const panel = { left: 1117, top: 670, width: 405, height: 216 };
   for (const x of [126, 793, 1459]) {
-    const a = reflection(x, 278, stage, nav);
-    const b = reflection(x, 278, stage, panel);
-    assert.ok(a.side > b.side && a.strength > b.strength);
-    assert.deepEqual(b, reflection(x, 78, stage, { ...panel, top: 470 }));
+    const a = reflection(x, 278, stage, nav, 8);
+    const b = reflection(x, 278, stage, panel, 18);
+    assert.ok(a.y > 0 && b.y < panel.height / 2 && a.strength > b.strength);
+    assert.deepEqual(b, reflection(x, 78, stage, { ...panel, top: 470 }, 18));
   }
+});
+
+test('a glass highlight follows the perimeter and fades at the centre', () => {
+  const box = { width: 200, height: 100, left: 0, top: 0 };
+  const at = (x, y) => reflection(x, y, box, box, 12);
+  near(at(100, 180).y, 100);
+  near(at(100, -60).y, 0);
+  near(at(240, 50).x, 200);
+  near(at(-50, 50).x, 0);
+  const corner = at(300, 150);
+  near(Math.hypot(corner.x - 188, corner.y - 88), 12);
+  assert.equal(at(100, 50).strength, 0);
 });
 
 test('V7 projection and tube endpoints register on all four joints', () => {
@@ -79,19 +91,29 @@ test('the evaluated mesh fits the frozen camera and rejects corrupt data', () =>
   const file = new URL('../src/assets/scene/slate.bin', import.meta.url);
   const data = Uint8Array.from(gunzipSync(readFileSync(file))).buffer;
   const mesh = decodeMesh(data);
-  assert.equal(mesh.indices.length / 3, 61240);
+  assert.equal(mesh.indices.length / 3, 100592);
+  assert.equal(mesh.indices.reduce((max, index) => Math.max(max, index)), 57426);
+  const sides = new Set();
   const positions = new DataView(mesh.vertices.buffer, mesh.vertices.byteOffset, mesh.vertices.byteLength);
   const bounds = [Infinity, Infinity, -Infinity, -Infinity];
   for (let i = 0; i < positions.byteLength; i += 16) {
     const world = [0, 2, 4].map(offset => positions.getInt16(i + offset, true) / 30000);
     // Every triangle lies in the convex bounding ball of its vertices.
     assert.ok(Math.hypot(...defaultLight) - Math.hypot(...world) > 2.5);
+    if (!positions.getUint8(i + 9)) {
+      world.forEach((value, axis) => {
+        if (Math.abs(value) > 1 && world.every((v, j) => j === axis || Math.abs(v) < .8)) {
+          sides.add(axis * 2 + Number(value > 0));
+        }
+      });
+    }
     const [x, y] = scenePoint(world);
     bounds[0] = Math.min(bounds[0], x);
     bounds[1] = Math.min(bounds[1], y);
     bounds[2] = Math.max(bounds[2], x);
     bounds[3] = Math.max(bounds[3], y);
   }
+  assert.equal(sides.size, 6);
   near((bounds[0] + bounds[2]) / 2, 796, 2);
   near((bounds[1] + bounds[3]) / 2, 458, 2);
   near(bounds[3] - bounds[1], 460, 2);

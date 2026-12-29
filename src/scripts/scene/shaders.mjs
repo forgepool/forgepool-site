@@ -1,5 +1,5 @@
 import { distance, scene } from './camera.mjs';
-import { strength } from './emission.mjs';
+import { strength, route, distances, length } from './emission.mjs';
 
 // The same perspective transform is used for the plates and the seam.
 const projection = `
@@ -29,6 +29,24 @@ void main() {
   gl_Position = project(world);
 }`;
 
+const packets = `
+uniform vec2 heads;
+const float total = ${length};
+float packet(float offset, float along) {
+  float width = offset < 0.0 ? 28.48 : 14.55;
+  float edge = min(1.0, min(along, total - along) / 21.21);
+  float envelope = edge * exp(-0.5 * pow(abs(offset) / width, 2.0));
+  return envelope * smoothstep(0.018, 0.035, envelope);
+}
+
+float pulseAt(float along) {
+  return min(1.0, packet(along - heads.x, along) + packet(heads.y - along, along));
+}`;
+
+// Keep the optical spill registered to the same 3D segments as the core.
+const joints = route.map((point, i) =>
+  `vec4(${[...point, distances[i]].map(value => value.toFixed(7)).join(', ')})`).join(',\n');
+
 export const stoneFragment = `#version 300 es
 precision highp float;
 in vec3 world, surfaceNormal;
@@ -38,6 +56,27 @@ uniform sampler2D slate, surface;
 uniform vec3 camera, key, right;
 layout(location=0) out vec4 color;
 layout(location=1) out vec4 highlight;
+
+${packets}
+const vec4 joint[5] = vec4[5](${joints});
+
+vec3 spill(vec3 p, vec3 n) {
+  float glow = 0.0;
+  for (int i = 0; i < 4; i++) {
+    vec4 a = joint[i], b = joint[i + 1];
+    vec3 axis = b.xyz - a.xyz;
+    float t = clamp(dot(p - a.xyz, axis) / dot(axis, axis), 0.0, 1.0);
+    vec4 source = mix(a, b, t);
+    vec3 delta = source.xyz - p;
+    float d = length(delta);
+    if (d < 0.026) {
+      float incident = max(0.0, dot(n, delta / max(0.0001, d)));
+      float scatter = exp(-d * 108.0) * (1.0 - smoothstep(0.018, 0.026, d));
+      glow = max(glow, scatter * (0.18 + incident) * (0.68 + pulseAt(source.w)));
+    }
+  }
+  return vec3(0.12, 0.59, 0.92) * glow;
+}
 
 vec3 scanNormal(vec3 n, vec2 slope) {
   vec3 dx = dFdx(world), dy = dFdy(world);
@@ -50,10 +89,10 @@ vec3 scanNormal(vec3 n, vec2 slope) {
 
 void main() {
   vec2 uv = vec2(texcoord.x, 1.0 - texcoord.y);
-  vec3 detail = texture(surface, uv).rgb;
-  vec3 base = pow(texture(slate, uv).rgb, vec3(2.2));
+  vec3 detail = texture(surface, uv, -1.15).rgb;
+  vec3 base = pow(texture(slate, uv, -0.75).rgb, vec3(2.2));
   vec3 n = normalize(surfaceNormal);
-  vec3 bumped = scanNormal(n, (detail.xy * 2.0 - 1.0) * 1.35);
+  vec3 bumped = scanNormal(n, (detail.xy * 2.0 - 1.0) * 2.0);
   vec3 v = normalize(camera - world);
   vec3 delta = key - world;
   vec3 l = normalize(delta);
@@ -66,10 +105,10 @@ void main() {
   // Fixed sky and sand bounce approximate the indirect Cycles contribution.
   vec3 ambient = vec3(0.19, 0.25, 0.29) + warm * max(-n.z, 0.0) * 0.72;
   // Recessed plate walls see less of the key than exposed faces.
-  vec3 planes = vec3(world.x, -world.y, -world.z);
+  vec3 planes = abs(world);
   float outer = max(planes.x, max(planes.y, planes.z));
   vec3 weights = smoothstep(vec3(outer - 0.025), vec3(outer), planes);
-  vec3 face = normalize(weights * vec3(1.0, -1.0, -1.0));
+  vec3 face = normalize(weights * sign(world));
   float exposure = smoothstep(0.0, 0.42, dot(n, v))
                  * smoothstep(0.0, 0.65, dot(n, face));
   float falloff = 30.0 / max(9.0, dot(delta, delta));
@@ -99,7 +138,9 @@ void main() {
   rim = 0.78 * tanh(rim / 0.78);
   display += vec3(1.0, 0.82, 0.6) * rim;
   display *= vec3(1.0, 0.95, 0.89);
-  color = vec4(display, 1.0);
+  // Match the lit slate to the V7 scan while retaining the shadow grade.
+  display *= mix(vec3(1.0), vec3(1.21, 1.13, 1.17), smoothstep(0.0, 0.65, facing));
+  color = vec4(display + spill(world, bumped), 1.0);
   highlight = vec4(min(1.0, 1.7 * rim), 0.0, 0.0, 1.0);
 }`;
 
@@ -108,36 +149,37 @@ layout(location=0) in vec3 point;
 layout(location=1) in vec3 normal;
 layout(location=2) in float distanceAlong;
 uniform float radius;
-out float along;
+out float along, incidence;
 ${projection}
 void main() {
   along = distanceAlong;
+  incidence = abs(dot(normal, view));
   gl_Position = project(point + normal * radius);
 }`;
 
 export const seamFragment = `#version 300 es
 precision highp float;
-in float along;
-uniform vec2 heads;
-uniform float total, radius;
+in float along, incidence;
+uniform float radius;
+uniform sampler2D slate;
 out vec4 color;
 
-float packet(float offset) {
-  float width = offset < 0.0 ? 28.48 : 14.55;
-  float edge = min(1.0, min(along, total - along) / 21.21);
-  float envelope = edge * exp(-0.5 * pow(abs(offset) / width, 2.0));
-  return envelope * smoothstep(0.018, 0.035, envelope);
-}
-
+${packets}
 void main() {
-  float pulse = min(1.0, packet(along - heads.x) + packet(heads.y - along));
+  float pulse = pulseAt(along);
   // Convert the Blender strength to the V7 display-space reference.
   vec3 blue = vec3(46, 150, 210) / 255.0 * ${strength} / 1.95;
   if (radius > 0.004) {
-    color = vec4(blue, pulse * 0.055);
+    color = vec4(blue, (0.068 + pulse * 0.14) * incidence * incidence);
   } else {
     // Match the optical V7 hue after display conversion, with a bright moving core.
-    color = vec4(mix(blue, vec3(0.72, 0.95, 1.0), pulse), 1.0);
+    // The recessed source is partially obscured by the slate lips.
+    // Sample the rock at fixed route coordinates so occlusion stays still.
+    vec2 sampleUV = vec2(along * 0.003, 0.31);
+    float rock = textureLod(slate, sampleUV, 1.0).g;
+    float opening = smoothstep(0.10, 0.32, rock);
+    float aperture = mix(0.32, 0.94, incidence) * mix(0.48, 1.0, opening);
+    color = vec4(mix(blue * aperture, vec3(0.48, 0.86, 1.0), pulse * sqrt(aperture)), 1.0);
   }
 }`;
 

@@ -1,5 +1,5 @@
 import { camera, focal, right, up, view } from './camera.mjs';
-import { heads, length, radius, seamMesh } from './emission.mjs';
+import { heads, radius, seamMesh } from './emission.mjs';
 import {
   compositeVertex, compositeFragment, stoneVertex, stoneFragment, seamVertex, seamFragment,
 } from './shaders.mjs';
@@ -138,12 +138,13 @@ export function createRenderer(canvas, assets) {
     gl.uniform1i(stone.uniform('surface'), 1);
     gl.uniform3fv(stone.uniform('camera'), camera);
     const key = stone.uniform('key');
+    const spill = stone.uniform('heads');
 
     const seam = program(gl, seamVertex, seamFragment);
     own(seam.result, gl.deleteProgram);
     const tube = seamMesh();
     const path = mesh(tube, 28, [[3, gl.FLOAT, 0], [3, gl.FLOAT, 12], [1, gl.FLOAT, 24]]);
-    gl.uniform1f(seam.uniform('total'), length);
+    gl.uniform1i(seam.uniform('slate'), 0);
     const travel = seam.uniform('heads');
     const width = seam.uniform('radius');
     const composite = program(gl, compositeVertex, compositeFragment);
@@ -159,12 +160,14 @@ export function createRenderer(canvas, assets) {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(stone.result);
       gl.bindVertexArray(plates);
+      const pulses = heads(time);
+      gl.uniform2fv(spill, pulses);
       gl.uniform3fv(key, light);
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
       target.emission();
       gl.useProgram(seam.result);
       gl.bindVertexArray(path);
-      gl.uniform2fv(travel, heads(time));
+      gl.uniform2fv(travel, pulses);
       gl.uniform1f(width, radius);
       gl.drawArrays(gl.TRIANGLES, 0, tube.length / 7);
       gl.enable(gl.BLEND);
