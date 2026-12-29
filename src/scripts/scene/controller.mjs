@@ -40,7 +40,6 @@ export function startScene(stage, button, options = {}) {
       const glint = reflections[i];
       surface.style.setProperty('--glint-x', `${glint.x}px`);
       surface.style.setProperty('--glint-y', `${glint.y}px`);
-      surface.style.setProperty('--glint-angle', `${glint.angle}rad`);
       surface.style.setProperty('--glint-strength', String(glint.strength));
     });
   }
@@ -86,7 +85,7 @@ export function startScene(stage, button, options = {}) {
     }
     page.style.removeProperty('--light-position');
     for (const surface of surfaces) {
-      for (const name of ['x', 'y', 'angle', 'strength']) {
+      for (const name of ['x', 'y', 'strength']) {
         surface.style.removeProperty('--glint-' + name);
       }
     }

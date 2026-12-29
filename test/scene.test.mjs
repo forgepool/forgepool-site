@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { defaultLight, lightAt, lightPosition, project, scenePoint } from '../src/scripts/scene/camera.mjs';
 import { paths } from '../src/scripts/scene/paths.mjs';
-import { heads, length, period, route, seamMesh } from '../src/scripts/scene/emission.mjs';
+import { heads, length, period, route, segments } from '../src/scripts/scene/emission.mjs';
 import { createMotion, reflection } from '../src/scripts/scene/lighting.mjs';
 import { startScene } from '../src/scripts/scene/controller.mjs';
 import { decodeMesh } from '../src/scripts/scene/assets.mjs';
@@ -71,20 +71,18 @@ test('a glass highlight follows the perimeter and fades at the centre', () => {
   assert.equal(at(100, 50).strength, 0);
 });
 
-test('V7 projection and tube endpoints register on all four joints', () => {
+test('V7 projection and channel endpoints register on all four joints', () => {
   // Recessing the source moves its projection by less than one native pixel.
   const reference = [
     [228.519, 168.604], [224.233, 392.019], [398.811, 334.352],
     [572.919, 410.498], [567.688, 189.805],
   ];
-  const tube = seamMesh();
-  const stride = 7 * 12 * 6;
-  assert.equal(tube.length, 14 * stride);
+  assert.equal(segments.length, 14);
   route.forEach((point, i) => {
     project(point).forEach((value, axis) => near(value, reference[i][axis], .8));
-    const index = i === 4 ? 3 * stride + 7 : i * stride;
-    point.forEach((value, axis) => near(tube[index + axis], value));
-    if (i > 0) near(tube[(i - 1) * stride + 13], tube[index + 6]);
+    if (i > 0) assert.deepEqual(segments[i - 1].b.slice(0, 3), point);
+    if (i < 4) assert.deepEqual(segments[i].a.slice(0, 3), point);
+    if (i > 0 && i < 4) near(segments[i - 1].b[3], segments[i].a[3]);
   });
   near(length, 818.097);
 });
@@ -105,8 +103,7 @@ test('B has two closed recessed paths and only four moving segments', () => {
     }
   }
   assert.equal(faces.size, 6);
-  const tube = seamMesh();
-  for (let i = 4 * 12 * 6 * 7 + 6; i < tube.length; i += 7) assert.equal(tube[i], 0);
+  for (const { a, b } of segments.slice(4)) assert.equal(Math.abs(a[3]) + Math.abs(b[3]), 0);
 });
 
 test('packed stone remains closed and consistently wound across UV seams', () => {
@@ -212,4 +209,54 @@ test('reduced motion prevents loading, and pagehide cancels an in-flight load', 
   assert.ok(requests.every(signal => signal.aborted));
   assert.equal(stage.dataset.state, 'fallback');
   assert.equal(button.hidden, true);
+});
+
+test('shader segments follow both Blender loops without a bridge between them', () => {
+  let index = 0;
+  for (const path of paths) {
+    for (let i = 1; i < path.length; i++) {
+      const { a, b } = segments[index++];
+      assert.deepEqual(a.slice(0, 3), path[i - 1]);
+      assert.deepEqual(b.slice(0, 3), path[i]);
+      assert.equal(b[3] > a[3], index <= 4);
+    }
+  }
+  assert.equal(index, segments.length);
+  near(segments[3].b[3], length);
+  near(period, 13.7);
+  near(heads(10.7)[0], length + 100 * 760 / 1254);
+});
+
+test('reflections stay on all four rounded corners during a complete orbit', () => {
+  const stage = { width: 1586, height: 992 };
+  for (const [width, height, radius] of [[405, 216, 18], [74, 36, 12], [50, 32, 99]]) {
+    const box = { width, height, left: 80, top: 62 };
+    const w = width / 2, h = height / 2, r = Math.min(w, h, radius);
+    let previous;
+    for (let i = 0; i <= 4096; i++) {
+      const angle = 2 * Math.PI * i / 4096;
+      const x = box.left + w + width * Math.cos(angle);
+      const y = box.top + h + height * Math.sin(angle);
+      const p = reflection(x, y, stage, box, radius);
+      const dx = Math.max(0, Math.abs(p.x - w) - w + r);
+      const dy = Math.max(0, Math.abs(p.y - h) - h + r);
+      near(Math.hypot(dx, dy), r);
+      if (previous) assert.ok(Math.hypot(p.x - previous.x, p.y - previous.y) < 1);
+      previous = p;
+    }
+  }
+});
+
+test('only glass surfaces track light, and the pause button has no glint', () => {
+  const page = readFileSync(new URL('../tools/scene-preview/pages/index.astro', import.meta.url), 'utf8');
+  assert.match(page, /\.btn-secondary::before\),\s*:global\(\.scene-preview\.public-theme \.btn-secondary::after\) \{ content: none;/);
+  assert.match(page, /mask-composite: exclude/);
+  assert.doesNotMatch(page, /--glint-angle/);
+});
+
+test('fallback image is visible before hydration and the pause control starts hidden', () => {
+  const page = readFileSync(new URL('../tools/scene-preview/pages/index.astro', import.meta.url), 'utf8');
+  assert.match(page, /data-state="fallback"/);
+  assert.match(page, /<img class="fallback" src=\{fallback\}/);
+  assert.match(page, /<button class="btn btn-secondary" hidden>/);
 });

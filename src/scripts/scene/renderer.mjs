@@ -1,7 +1,7 @@
 import { camera, focal, right, up, view } from './camera.mjs';
-import { heads, radius, seamMesh } from './emission.mjs';
+import { heads } from './emission.mjs';
 import {
-  compositeVertex, compositeFragment, stoneVertex, stoneFragment, seamVertex, seamFragment,
+  compositeVertex, compositeFragment, stoneVertex, stoneFragment,
 } from './shaders.mjs';
 
 function program(gl, vertex, fragment) {
@@ -61,9 +61,6 @@ function createTarget(gl, size, own) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, target);
       gl.drawBuffers(colors);
       gl.enable(gl.DEPTH_TEST);
-    },
-    emission() {
-      gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
     },
     finish() {
       if (samples) {
@@ -140,13 +137,6 @@ export function createRenderer(canvas, assets) {
     const key = stone.uniform('key');
     const spill = stone.uniform('heads');
 
-    const seam = program(gl, seamVertex, seamFragment);
-    own(seam.result, gl.deleteProgram);
-    const tube = seamMesh();
-    const path = mesh(tube, 28, [[3, gl.FLOAT, 0], [3, gl.FLOAT, 12], [1, gl.FLOAT, 24]]);
-    gl.uniform1i(seam.uniform('slate'), 0);
-    const travel = seam.uniform('heads');
-    const width = seam.uniform('radius');
     const composite = program(gl, compositeVertex, compositeFragment);
     own(composite.result, gl.deleteProgram);
     gl.uniform1i(composite.uniform('image'), 2);
@@ -164,19 +154,6 @@ export function createRenderer(canvas, assets) {
       gl.uniform2fv(spill, pulses);
       gl.uniform3fv(key, light);
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
-      target.emission();
-      gl.useProgram(seam.result);
-      gl.bindVertexArray(path);
-      gl.uniform2fv(travel, pulses);
-      gl.uniform1f(width, radius);
-      gl.drawArrays(gl.TRIANGLES, 0, tube.length / 7);
-      gl.enable(gl.BLEND);
-      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.depthMask(false);
-      gl.uniform1f(width, radius * 5);
-      gl.drawArrays(gl.TRIANGLES, 0, tube.length / 7);
-      gl.depthMask(true);
-      gl.disable(gl.BLEND);
       target.finish();
       gl.useProgram(composite.result);
       gl.bindVertexArray(null);

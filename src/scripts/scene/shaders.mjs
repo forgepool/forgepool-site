@@ -1,7 +1,7 @@
 import { distance, scene } from './camera.mjs';
-import { strength, route, distances, length } from './emission.mjs';
+import { segments, length } from './emission.mjs';
 
-// The same perspective transform is used for the plates and the seam.
+// Project the complete cut block in Blender world coordinates.
 const projection = `
 uniform vec3 right, up, view;
 uniform float focal;
@@ -43,9 +43,10 @@ float pulseAt(float along) {
   return min(1.0, packet(along - heads.x, along) + packet(heads.y - along, along));
 }`;
 
-// Keep the optical spill registered to the same 3D segments as the core.
-const joints = route.map((point, i) =>
-  `vec4(${[...point, distances[i]].map(value => value.toFixed(7)).join(', ')})`).join(',\n');
+// Embed the small immutable path table once when compiling the shader.
+const endpoint = p => `vec4(${p.map(value => value.toFixed(7)).join(', ')})`;
+const joints = segments.map(({ a, b }) =>
+  `Segment(${endpoint(a)}, ${endpoint(b)})`).join(',\n');
 
 export const stoneFragment = `#version 300 es
 precision highp float;
@@ -58,24 +59,48 @@ layout(location=0) out vec4 color;
 layout(location=1) out vec4 highlight;
 
 ${packets}
-const vec4 joint[5] = vec4[5](${joints});
+struct Segment { vec4 a; vec4 b; };
+const int count = ${segments.length};
+const Segment joint[count] = Segment[count](${joints});
 
-vec3 spill(vec3 p, vec3 n) {
-  float glow = 0.0;
-  for (int i = 0; i < 4; i++) {
-    vec4 a = joint[i], b = joint[i + 1];
-    vec3 axis = b.xyz - a.xyz;
-    float t = clamp(dot(p - a.xyz, axis) / dot(axis, axis), 0.0, 1.0);
-    vec4 source = mix(a, b, t);
-    vec3 delta = source.xyz - p;
-    float d = length(delta);
-    if (d < 0.026) {
-      float incident = max(0.0, dot(n, delta / max(0.0001, d)));
-      float scatter = exp(-d * 108.0) * (1.0 - smoothstep(0.018, 0.026, d));
-      glow = max(glow, scatter * (0.18 + incident) * (0.68 + pulseAt(source.w)));
+// Project a finite segment onto the sight line from the visible stone.
+// Clamping to both ends prevents the bright core extending past a turn.
+vec3 received(vec3 p, vec3 n, vec3 v, float depth, float grain,
+              vec3 span, vec4 source, float t, float d) {
+  vec3 inward = source.xyz - p;
+  vec3 projected = span - v * dot(span, v);
+  float shift = -dot(inward, projected) / max(dot(projected, projected), 1e-7);
+  vec3 ray = inward + span * clamp(shift, -t, 1.0 - t);
+  float along = dot(ray, v);
+  vec3 miss = ray - along * v;
+  float opening = exp(-dot(miss, miss) / 0.000020) * smoothstep(-0.003, 0.008, along);
+  float incidence = max(0.0, dot(n, inward) / max(d, 0.0001));
+  float lip = exp(-d * 101.0) * (1.0 - smoothstep(0.016, 0.027, d));
+  float pulse = pulseAt(source.w);
+  float scatter = lip * (0.19 + 0.63 * incidence) * clamp(0.35 + grain, 0.45, 1.18);
+  float core = depth * (0.13 + 0.84 * opening) * (1.0 - smoothstep(0.013, 0.023, d));
+  float energy = (scatter + core) * (0.72 + 0.88 * pulse);
+  return mix(vec3(0.13, 0.54, 0.86), vec3(0.46, 0.82, 1.0), pulse * depth)
+       * (1.0 - exp(-1.48 * energy));
+}
+
+// Both arms illuminate a bend. Their maximum stays continuous at the
+// bisector without doubling the brightness at shared endpoints.
+vec3 channel(vec3 p, vec3 n, vec3 v, float outer, float grain) {
+  float depth = smoothstep(0.001, 0.017, 1.011 - outer);
+  vec3 light = vec3(0.0);
+  for (int i = 0; i < count; ++i) {
+    vec4 a = joint[i].a, b = joint[i].b;
+    vec3 span = b.xyz - a.xyz;
+    vec3 delta = p - a.xyz;
+    float t = clamp(dot(delta, span) / dot(span, span), 0.0, 1.0);
+    vec3 offset = delta - span * t;
+    float d2 = dot(offset, offset);
+    if (d2 < 0.027 * 0.027) {
+      light = max(light, received(p, n, v, depth, grain, span, mix(a, b, t), t, sqrt(d2)));
     }
   }
-  return vec3(0.12, 0.59, 0.92) * glow;
+  return light;
 }
 
 vec3 scanNormal(vec3 n, vec2 slope) {
@@ -92,13 +117,16 @@ void main() {
   vec3 detail = texture(surface, uv, -1.15).rgb;
   vec3 base = pow(texture(slate, uv, -0.75).rgb, vec3(2.2));
   vec3 n = normalize(surfaceNormal);
-  vec3 bumped = scanNormal(n, (detail.xy * 2.0 - 1.0) * 2.0);
+  // Keep the large relief while softening high-frequency scan streaks at grazing angles.
+  vec2 relief = texture(surface, uv, 0.85).xy * 2.0 - 1.0;
+  vec3 bumped = scanNormal(n, (detail.xy * 2.0 - 1.0) * 1.26 + relief * 1.15);
   vec3 v = normalize(camera - world);
   vec3 delta = key - world;
   vec3 l = normalize(delta);
   vec3 h = normalize(l + v);
-  float rough = 0.36 + 0.4 * detail.z;
-  float diffuse = max(dot(bumped, l), 0.0) * smoothstep(0.0, 0.15, dot(n,l));
+  float rough = clamp(0.30 + 0.49 * detail.z, 0.51, 0.81);
+  float diffuse = max(dot(bumped, l) * 0.86 + dot(n, l) * 0.14, 0.0)
+                * smoothstep(-0.04, 0.22, dot(n,l));
   float shine = pow(max(dot(bumped,h), 0.0), 2.0 / pow(rough, 4.0));
   float facing = max(dot(n,l), 0.0);
   vec3 warm = vec3(1.0, 0.78, 0.55);
@@ -112,8 +140,9 @@ void main() {
   float exposure = smoothstep(0.0, 0.42, dot(n, v))
                  * smoothstep(0.0, 0.65, dot(n, face));
   float falloff = 30.0 / max(9.0, dot(delta, delta));
-  vec3 direct = warm * (base * diffuse + 0.043 * shine * facing) * exposure * falloff;
-  vec3 lit = base * ambient + direct;
+  vec3 direct = warm * (base * diffuse + 0.034 * shine * facing * (1.36 - 0.65 * detail.z)) * exposure * falloff;
+  float reliefLight = clamp(dot(bumped - n, l), -0.5, 0.5);
+  vec3 lit = base * ambient * (1.0 + 0.32 * reliefLight) + direct;
   if (isCore > 0.5) lit = vec3(0.002, 0.004, 0.004);
   vec3 display = pow(lit / (1.0 + lit), vec3(1.0 / 2.2));
   // Light wraps around the exposed plate edges. The falloff is in world units.
@@ -135,52 +164,16 @@ void main() {
   float underside = max(-n.z, 0.0) * exp(-max(0.0, undersideEdge) * 25.0);
   float front = smoothstep(0.1, 0.8, max(n.x, -n.y)) * (1.0 + face.z);
   rim = max(rim, lower * (front * bevel + underside) * 0.46);
+  rim *= clamp(0.94 + 0.52 * reliefLight, 0.7, 1.16);
   rim = 0.78 * tanh(rim / 0.78);
   display += vec3(1.0, 0.82, 0.6) * rim;
   display *= vec3(1.0, 0.95, 0.89);
   // Match the lit slate to the V7 scan while retaining the shadow grade.
   display *= mix(vec3(1.0), vec3(1.21, 1.13, 1.17), smoothstep(0.0, 0.65, facing));
-  color = vec4(display + spill(world, bumped), 1.0);
-  highlight = vec4(min(1.0, 1.7 * rim), 0.0, 0.0, 1.0);
-}`;
-
-export const seamVertex = `#version 300 es
-layout(location=0) in vec3 point;
-layout(location=1) in vec3 normal;
-layout(location=2) in float distanceAlong;
-uniform float radius;
-out float along, incidence;
-${projection}
-void main() {
-  along = distanceAlong;
-  incidence = abs(dot(normal, view));
-  gl_Position = project(point + normal * radius);
-}`;
-
-export const seamFragment = `#version 300 es
-precision highp float;
-in float along, incidence;
-uniform float radius;
-uniform sampler2D slate;
-out vec4 color;
-
-${packets}
-void main() {
-  float pulse = pulseAt(along);
-  // Convert the Blender strength to the V7 display-space reference.
-  vec3 blue = vec3(46, 150, 210) / 255.0 * ${strength} / 1.95;
-  if (radius > 0.004) {
-    color = vec4(blue, (0.068 + pulse * 0.14) * incidence * incidence);
-  } else {
-    // Match the optical V7 hue after display conversion, with a bright moving core.
-    // The recessed source is partially obscured by the slate lips.
-    // Sample the rock at fixed route coordinates so occlusion stays still.
-    vec2 sampleUV = vec2(along * 0.003, 0.31);
-    float rock = textureLod(slate, sampleUV, 1.0).g;
-    float opening = smoothstep(0.10, 0.32, rock);
-    float aperture = mix(0.32, 0.94, incidence) * mix(0.48, 1.0, opening);
-    color = vec4(mix(blue * aperture, vec3(0.48, 0.86, 1.0), pulse * sqrt(aperture)), 1.0);
-  }
+  vec3 emission = channel(world, bumped, v, outer, base.g * 11.0);
+  float bloom = emission.b;
+  color = vec4(display + emission * (1.0 - display), 1.0);
+  highlight = vec4(min(1.0, 1.7 * rim), bloom, smoothstep(0.0, 0.022, bloom), 1.0);
 }`;
 
 export const compositeVertex = `#version 300 es
@@ -197,8 +190,11 @@ uniform sampler2D image, highlights;
 out vec4 color;
 void main() {
   vec4 stone = textureLod(image, uv, 0.0);
-  // Only warm highlights contribute to the halo. Mip levels approximate
-  // a soft optical scatter without allocating extra full-resolution passes.
+  // Independent warm rim and small blue halo in the existing mip chain.
+  float blue = textureLod(highlights, uv, 1.0).g * 0.18
+             + textureLod(highlights, uv, 2.0).g * 0.12;
+  // Bound the blurred footprint to the receiving stone near this joint.
+  blue *= textureLod(highlights, uv, 0.0).b;
   float warm = 0.0;
   for (int i = 0; i < 12; ++i) {
     float a = float(i) * 0.523599;
@@ -207,5 +203,5 @@ void main() {
     warm += textureLod(highlights, uv + dir * 0.018, 4.5).r * 0.26;
   }
   float halo = 0.72 * tanh(warm * (1.0 - 0.84 * stone.a) * 0.68 / 0.72);
-  color = vec4(stone.rgb + vec3(1.0, 0.79, 0.54) * halo, max(stone.a, halo));
+  color = vec4(stone.rgb + vec3(0.12, 0.51, 0.84) * blue * stone.a + vec3(1.0, 0.79, 0.54) * halo, max(stone.a, halo));
 }`;

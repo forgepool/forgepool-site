@@ -52,10 +52,9 @@ const placement = {
   :global(.site-page.scene-preview) {
     position: relative;
     isolation: isolate;
-    --glass-blur: 3px;
+    --glass-blur: 1px;
     --light-position: 96% 28%;
-    --surface-panel: linear-gradient(160deg, rgb(36 59 58 / 13%), rgb(36 59 58 / 22%) 40%,
-      rgb(36 59 58 / 12%) 75%, rgb(36 59 58 / 8%));
+    --surface-panel: linear-gradient(160deg, rgb(36 59 58 / 9%), rgb(36 59 58 / 4%));
     --border-panel: rgb(249 236 201 / 46%);
   }
   .backdrop {
@@ -84,11 +83,24 @@ const placement = {
     width: min(27vw, 405px);
     margin-bottom: 8svh;
     min-height: 210px;
-    backdrop-filter: blur(var(--glass-blur)) brightness(.86);
-    background:
-      radial-gradient(ellipse 105% 62% at 27% 38%, rgb(13 27 26 / 69%) 22%, transparent 90%),
-      var(--surface-panel);
+    backdrop-filter: blur(var(--glass-blur));
   }
+  /* Keep the landscape clear outside the actual text lines. */
+  :is(h1, p) {
+    position: relative;
+    width: fit-content;
+    text-shadow: 0 1px 3px rgb(13 27 26 / 60%);
+  }
+  :is(h1, p)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -14px -31px;
+    background: rgb(13 27 26 / 64%);
+    filter: blur(19px);
+    pointer-events: none;
+  }
+  p::before { background: rgb(13 27 26 / 73%); }
   h1 { font-size: clamp(1.75rem, 2.5vw, 2.5rem); }
   button { margin-top: var(--space-4); cursor: pointer; }
   :global(.scene-preview .panel) button.btn {
@@ -99,35 +111,37 @@ const placement = {
   :global(.scene-preview.public-theme .btn-secondary::before),
   :global(.scene-preview.public-theme .btn-secondary::after) { content: none; }
   :global(.scene-preview.public-theme) button.btn:hover { background: color-mix(in srgb, var(--brand-petrol), var(--brand-cream) 12%); }
+  /* Clip the core to the real 1px border, including the corner arcs.
+     The halo is a separate soft spot with no directional streak. */
+  :global(.scene-preview.public-theme :is(.panel, .nav-link[aria-current])) {
+    --spot: var(--glint-x, 90%) var(--glint-y, 0px);
+    --core-radius: 21px;
+  }
+  :global(.scene-preview.public-theme .nav-link[aria-current]) {
+    --core-radius: 10px;
+    backdrop-filter: blur(1px);
+    background-color: rgb(13 27 26 / 22%);
+  }
   :global(.scene-preview.public-theme :is(.panel, .nav-link[aria-current])::before) {
-    background: radial-gradient(ellipse 52px 44px at var(--glint-x, 90%) var(--glint-y, 0px),
-      var(--brand-cream), transparent);
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: radial-gradient(circle var(--core-radius) at var(--spot),
+      white, var(--brand-cream) 12%, rgb(249 236 201 / 42%) 49%, transparent);
     mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
     mask-composite: exclude;
-    opacity: calc(.5 * var(--glint-strength, .6));
+    opacity: calc(.34 * var(--glint-strength, .6));
   }
   :global(.scene-preview.public-theme :is(.panel, .nav-link[aria-current])::after) {
-    width: 52px;
-    height: 22px;
+    width: calc(2 * var(--core-radius));
+    height: calc(2 * var(--core-radius));
     left: calc(var(--glint-x, 90%) - 1px);
     top: calc(var(--glint-y, 0px) - 1px);
     right: auto;
-    transform: translate(-50%, -50%) rotate(var(--glint-angle, 0rad));
-    background: var(--brand-cream);
-    mask: radial-gradient(ellipse 6px 1.2px, white 35%, transparent),
-      radial-gradient(ellipse 18px 1px, #fffc, transparent),
-      radial-gradient(ellipse 22px 10px, #fff5, transparent);
-    opacity: calc(.42 * var(--glint-strength, .65));
-  }
-  :global(.scene-preview.public-theme .nav-link[aria-current]::after) {
-    opacity: calc(.28 * var(--glint-strength, .65));
-    width: 14px;
-    height: 10px;
-    mask: radial-gradient(ellipse 3px 1px, white, transparent),
-      radial-gradient(ellipse 7px 5px, #fff5, transparent);
-  }
-  :global(.scene-preview.public-theme .nav-link[aria-current]) {
-    backdrop-filter: blur(3px) brightness(.82);
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, var(--brand-cream), transparent);
+    mask: none;
+    opacity: calc(.105 * var(--glint-strength, .6));
   }
   @media (max-width: 1000px) {
     .scene {
