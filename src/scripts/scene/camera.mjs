@@ -29,14 +29,25 @@ export function scenePoint(point) {
 
 export const defaultLight = [3.581544, 1.005947, 2.154789];
 
-// Map the cursor to a plane parallel to the image, at the key light's depth.
+// Azimuth is relative to the camera's horizontal heading. Elevation is
+// relative to the world horizon so the lower half can reach the underside.
+const forward = [sin, -cos, 0];
+export const lightRadius = Math.hypot(...defaultLight);
+const sweep = 2.45;
+const tilt = 2.35;
+
 export function lightAt(x, y) {
-  const horizontal = (x - .5) * 7.2;
-  const vertical = (1 - y) * 3.6;
-  const depth = dot(defaultLight, view);
-  return right.map((value, i) => value * horizontal + up[i] * vertical + view[i] * depth);
+  const azimuth = (x - .5) * sweep;
+  const altitude = (.5 - y) * tilt;
+  const horizontal = lightRadius * Math.cos(altitude);
+  const position = forward.map((value, i) =>
+    horizontal * (value * Math.cos(azimuth) + right[i] * Math.sin(azimuth)));
+  position[2] = lightRadius * Math.sin(altitude);
+  return position;
 }
 
 export function lightPosition(light) {
-  return [dot(light, right) / 7.2 + .5, 1 - dot(light, up) / 3.6];
+  const azimuth = Math.atan2(dot(light, right), dot(light, forward));
+  const altitude = Math.asin(light[2] / lightRadius);
+  return [.5 + azimuth / sweep, .5 - altitude / tilt];
 }

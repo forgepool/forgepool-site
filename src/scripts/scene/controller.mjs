@@ -1,11 +1,15 @@
-import { defaultLight, lightAt, lightPosition, scene } from './camera.mjs';
+import { defaultLight, lightPosition, scene } from './camera.mjs';
 import { loadAssets } from './assets.mjs';
 import { createRenderer } from './renderer.mjs';
+import { createMotion, reflection } from './lighting.mjs';
 
-export function follow(light, target, seconds) {
-  const weight = 1 - Math.exp(-seconds / .18);
-  const next = light.map((value, i) => value + (target[i] - value) * weight);
-  return next.every((value, i) => Math.abs(value - target[i]) < .001) ? target : next;
+const pauseKey = 'forgepool.scene.paused';
+function savedPause() {
+  try {
+    return localStorage.getItem(pauseKey) === 'true';
+  } catch {
+    return false;
+  }
 }
 
 export function startScene(stage, button, options = {}) {
@@ -16,20 +20,26 @@ export function startScene(stage, button, options = {}) {
   const pointer = matchMedia('(hover: hover) and (pointer: fine)');
   const low = options.low ?? (!pointer.matches || navigator.hardwareConcurrency <= 4);
   const preset = options.light ?? defaultLight;
-  let target = preset;
+  let motion = createMotion(preset);
+  const surfaces = [...page.querySelectorAll('.panel, .nav-link[aria-current], .btn-secondary')];
   let light = preset;
   let time = options.time ?? 0;
   let renderer, request, pending, last;
-  let paused = options.time !== undefined;
+  let paused = options.time !== undefined || savedPause();
 
   function updateReflection() {
     const [x, y] = lightPosition(light);
     const rect = stage.getBoundingClientRect();
     const left = rect.left + rect.width * x;
     const top = rect.top + rect.height * y;
+    const reflections = surfaces.map(surface =>
+      reflection(left, top, rect, surface.getBoundingClientRect()));
     page.style.setProperty('--light-position', `${left}px ${top}px`);
-    page.style.setProperty('--glint-side', `${x * 100}%`);
-    page.style.setProperty('--glint-strength', String(.45 + .55 * (1 - y)));
+    surfaces.forEach((surface, i) => {
+      const { side, strength } = reflections[i];
+      surface.style.setProperty('--glint-side', `${side * 100}%`);
+      surface.style.setProperty('--glint-strength', String(strength));
+    });
   }
 
   function tick(now) {
@@ -39,8 +49,9 @@ export function startScene(stage, button, options = {}) {
     last = now;
     const elapsed = Math.min(delta / 1000, .1);
     time += elapsed;
-    if (light !== target) {
-      light = follow(light, target, elapsed);
+    const next = motion.advance(elapsed);
+    if (next) {
+      light = next;
       updateReflection();
     }
     renderer.draw(light, time);
@@ -50,6 +61,7 @@ export function startScene(stage, button, options = {}) {
     cancelAnimationFrame(request);
     if (!renderer) return;
     button.textContent = paused ? 'Animation starten' : 'Animation pausieren';
+    updateReflection();
     if (!paused) {
       last = performance.now();
       request = requestAnimationFrame(tick);
@@ -65,10 +77,15 @@ export function startScene(stage, button, options = {}) {
     stage.dataset.state = 'fallback';
     button.hidden = true;
     canvas.width = canvas.height = 1;
-    target = light = preset;
+    if (reduced.matches || !paused) {
+      light = preset;
+      motion = createMotion(preset);
+    }
     page.style.removeProperty('--light-position');
-    page.style.removeProperty('--glint-side');
-    page.style.removeProperty('--glint-strength');
+    for (const surface of surfaces) {
+      surface.style.removeProperty('--glint-side');
+      surface.style.removeProperty('--glint-strength');
+    }
   }
 
   async function start() {
@@ -82,7 +99,6 @@ export function startScene(stage, button, options = {}) {
         if (signal.signal.aborted) return;
         canvas.width = canvas.height = low ? 480 : scene.size;
         renderer = createRenderer(canvas, assets);
-        updateReflection();
         renderer.draw(light, time);
         stage.dataset.state = 'ready';
         button.hidden = false;
@@ -106,21 +122,25 @@ export function startScene(stage, button, options = {}) {
   }
 
   function reset() {
-    target = preset;
+    motion.aim(...lightPosition(preset));
   }
 
   page.addEventListener('pointermove', event => {
-    if (!pointer.matches || event.pointerType !== 'mouse' || paused) return;
+    if (!renderer || !pointer.matches || event.pointerType !== 'mouse' || paused) return;
     const rect = stage.getBoundingClientRect();
-    const clamp = value => Math.max(0, Math.min(1, value));
-    target = lightAt(clamp((event.clientX - rect.left) / rect.width),
-      clamp((event.clientY - rect.top) / rect.height));
+    motion.aim((event.clientX - rect.left) / rect.width,
+      (event.clientY - rect.top) / rect.height);
   });
   page.addEventListener('pointerleave', reset);
   window.addEventListener('blur', reset);
   pointer.addEventListener('change', reset);
   button.addEventListener('click', () => {
     paused = !paused;
+    try {
+      localStorage.setItem(pauseKey, String(paused));
+    } catch {
+      // Private browsing may restrict storage. Keep the in-memory pause.
+    }
     play();
   });
   canvas.addEventListener('webglcontextlost', stop);
@@ -128,6 +148,14 @@ export function startScene(stage, button, options = {}) {
   reduced.addEventListener('change', visibility);
   window.addEventListener('pagehide', stop);
   window.addEventListener('pageshow', visibility);
-  window.addEventListener('resize', () => { if (renderer) updateReflection(); });
+  function layoutChanged() {
+    if (renderer) updateReflection();
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(layoutChanged);
+    surfaces.forEach(surface => observer.observe(surface));
+  }
+  window.addEventListener('resize', layoutChanged);
+  window.addEventListener('scroll', layoutChanged, { passive: true });
   start();
 }

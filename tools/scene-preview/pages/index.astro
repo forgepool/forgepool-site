@@ -37,6 +37,7 @@ const placement = {
     center: lightAt(.5, .28),
     right: lightAt(.92, .28),
     neutral: lightAt(.5, .5),
+    below: lightAt(.5, .87),
   };
   const name = params.get('light');
   const time = Number(params.get('time'));
@@ -52,6 +53,7 @@ const placement = {
     position: relative;
     isolation: isolate;
     --glass-blur: 8px;
+    --light-position: 96% 28%;
     --surface-panel: linear-gradient(160deg, rgb(36 59 58 / 36%), rgb(36 59 58 / 48%) 40%,
       rgb(36 59 58 / 29%) 75%, rgb(36 59 58 / 23%));
     --border-panel: rgb(249 236 201 / 45%);
@@ -85,6 +87,10 @@ const placement = {
   }
   h1 { font-size: clamp(1.75rem, 2.5vw, 2.5rem); }
   button { margin-top: var(--space-4); cursor: pointer; }
+  :global(.scene-preview .panel) button.btn {
+    background: var(--brand-petrol);
+    min-height: 44px;
+  }
   button[hidden] { display: inline-flex; visibility: hidden; }
   :global(.scene-preview.public-theme :is(.panel, .nav-link[aria-current], .btn-secondary)::before) {
     mask:

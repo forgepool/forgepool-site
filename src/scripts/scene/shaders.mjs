@@ -65,7 +65,15 @@ void main() {
   vec3 warm = vec3(1.0, 0.78, 0.55);
   // Fixed sky and sand bounce approximate the indirect Cycles contribution.
   vec3 ambient = vec3(0.19, 0.25, 0.29) + warm * max(-n.z, 0.0) * 0.72;
-  vec3 direct = warm * (base * diffuse + 0.043 * shine * facing) * 30.0 / dot(delta, delta);
+  // Recessed plate walls see less of the key than exposed faces.
+  vec3 planes = vec3(world.x, -world.y, -world.z);
+  float outer = max(planes.x, max(planes.y, planes.z));
+  vec3 weights = smoothstep(vec3(outer - 0.025), vec3(outer), planes);
+  vec3 face = normalize(weights * vec3(1.0, -1.0, -1.0));
+  float exposure = smoothstep(0.0, 0.42, dot(n, v))
+                 * smoothstep(0.0, 0.65, dot(n, face));
+  float falloff = 30.0 / max(9.0, dot(delta, delta));
+  vec3 direct = warm * (base * diffuse + 0.043 * shine * facing) * exposure * falloff;
   vec3 lit = base * ambient + direct;
   if (isCore > 0.5) lit = vec3(0.002, 0.004, 0.004);
   vec3 display = pow(lit / (1.0 + lit), vec3(1.0 / 2.2));
@@ -79,6 +87,16 @@ void main() {
   float grazing = exp(-topDistance * 50.0) * max(l.z, 0.0);
   float rim = max(upper + grazing * (2.1 - 1.5 * facing), edge * smoothstep(-1.0, -0.3, world.z));
   rim += 0.35 * exp(-sideEdge * 90.0) * abs(sideLight) * max(0.0, max(n.x, -n.y));
+  // The lower bevel faces the sand. Its response follows the same key
+  // as the front faces, with a narrow core and a wider scattering lobe.
+  float lowerDistance = max(0.0, 1.003 + world.z);
+  float lower = max(-l.z, 0.0) * (0.25 + 0.75 * facing);
+  float bevel = exp(-lowerDistance * 18.0) + exp(-lowerDistance * 90.0);
+  float undersideEdge = min(1.003 - abs(world.x), 1.003 - abs(world.y));
+  float underside = max(-n.z, 0.0) * exp(-max(0.0, undersideEdge) * 25.0);
+  float front = smoothstep(0.1, 0.8, max(n.x, -n.y)) * (1.0 + face.z);
+  rim = max(rim, lower * (front * bevel + underside) * 0.46);
+  rim = 0.78 * tanh(rim / 0.78);
   display += vec3(1.0, 0.82, 0.6) * rim;
   display *= vec3(1.0, 0.95, 0.89);
   color = vec4(display, 1.0);
@@ -146,6 +164,6 @@ void main() {
     warm += textureLod(highlights, uv + dir * 0.006, 3.0).r * 0.19;
     warm += textureLod(highlights, uv + dir * 0.018, 4.5).r * 0.26;
   }
-  float halo = min(0.8, warm * (1.0 - 0.84 * stone.a) * 0.68);
+  float halo = 0.72 * tanh(warm * (1.0 - 0.84 * stone.a) * 0.68 / 0.72);
   color = vec4(stone.rgb + vec3(1.0, 0.79, 0.54) * halo, max(stone.a, halo));
 }`;

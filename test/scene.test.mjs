@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { defaultLight, lightAt, lightPosition, project, scenePoint } from '../src/scripts/scene/camera.mjs';
 import { heads, length, period, route, seamMesh } from '../src/scripts/scene/emission.mjs';
-import { follow, startScene } from '../src/scripts/scene/controller.mjs';
+import { createMotion, reflection } from '../src/scripts/scene/lighting.mjs';
+import { startScene } from '../src/scripts/scene/controller.mjs';
 import { decodeMesh } from '../src/scripts/scene/assets.mjs';
 
 function near(actual, expected, tolerance = .001) {
@@ -16,11 +17,45 @@ test('the scene light and reflected position share a reversible mapping', () => 
     const light = lightAt(...point);
     lightPosition(light).forEach((value, i) => near(value, point[i]));
   }
-  const target = lightAt(.1, .2);
-  const halfway = follow(defaultLight, target, .09);
-  const full = follow(defaultLight, target, .18);
-  follow(halfway, target, .09).forEach((value, i) => near(value, full[i]));
-  assert.ok(halfway[0] < defaultLight[0] && halfway[0] > target[0]);
+  const front = lightAt(.5, .46);
+  assert.ok(front[0] > 1 && front[1] < -1);
+  assert.ok(lightAt(.5, .87)[2] < -1);
+});
+
+test('motion stays on the outer sphere and limits speed and acceleration', () => {
+  const radius = Math.hypot(...defaultLight);
+  for (const hz of [20, 30, 60, 120]) {
+    const motion = createMotion(defaultLight);
+    let point = lightPosition(defaultLight);
+    let velocity = [0, 0];
+    for (let frame = 0; frame < hz * 10; frame++) {
+      const t = frame / hz;
+      if (t < 2) motion.aim(0, 1);
+      else if (t < 6) motion.aim(Math.floor(t * 10) % 2, Math.floor(t * 7) % 2);
+      else motion.aim(.5, .87);
+      const light = motion.advance(1 / hz);
+      near(Math.hypot(...light), radius);
+      const next = lightPosition(light);
+      const speed = next.map((value, i) => (value - point[i]) * hz);
+      assert.ok(Math.hypot(...speed) <= .341);
+      assert.ok(Math.hypot(...speed.map((v, i) => v - velocity[i])) * hz < 2.7);
+      velocity = speed;
+      point = next;
+    }
+    near(point[1], .87, .01);
+  }
+});
+
+test('glass highlights depend on surface bounds and track page offsets', () => {
+  const stage = { width: 1586, height: 992 };
+  const nav = { left: 1020, top: 30, width: 82 };
+  const panel = { left: 1117, top: 670, width: 405 };
+  for (const x of [126, 793, 1459]) {
+    const a = reflection(x, 278, stage, nav);
+    const b = reflection(x, 278, stage, panel);
+    assert.ok(a.side > b.side && a.strength > b.strength);
+    assert.deepEqual(b, reflection(x, 78, stage, { ...panel, top: 470 }));
+  }
 });
 
 test('V7 projection and tube endpoints register on all four joints', () => {
@@ -49,6 +84,8 @@ test('the evaluated mesh fits the frozen camera and rejects corrupt data', () =>
   const bounds = [Infinity, Infinity, -Infinity, -Infinity];
   for (let i = 0; i < positions.byteLength; i += 16) {
     const world = [0, 2, 4].map(offset => positions.getInt16(i + offset, true) / 30000);
+    // Every triangle lies in the convex bounding ball of its vertices.
+    assert.ok(Math.hypot(...defaultLight) - Math.hypot(...world) > 2.5);
     const [x, y] = scenePoint(world);
     bounds[0] = Math.min(bounds[0], x);
     bounds[1] = Math.min(bounds[1], y);
@@ -78,7 +115,7 @@ test('opposite packets cross the full path and reset off the visible seam', () =
 test('reduced motion prevents loading, and pagehide cancels an in-flight load', async t => {
   const reduced = Object.assign(new EventTarget(), { matches: true });
   const canvas = new EventTarget();
-  const page = Object.assign(new EventTarget(), { style: { removeProperty() {} } });
+  const page = Object.assign(new EventTarget(), { style: { removeProperty() {} }, querySelectorAll: () => [] });
   const stage = { querySelector: () => canvas, closest: () => page, dataset: {} };
   const button = new EventTarget();
   const window = new EventTarget();
