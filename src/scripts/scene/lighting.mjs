@@ -71,3 +71,27 @@ export function reflection(x, y, stage, surface, radius) {
     strength: fade / (1 + 1.6 * range * range),
   };
 }
+
+// A bevel rotates the incident direction around the glass centre.
+// Intersect the actual visible rim, excluding the extra hit area.
+export function bevelReflection(x, y, stage, box, radius, degrees, insetX, insetY) {
+  const centreX = box.left + box.width / 2;
+  const centreY = box.top + box.height / 2;
+  const angle = degrees * Math.PI / 180;
+  const dx = x - centreX, dy = y - centreY;
+  const rim = {
+    left: box.left + insetX, top: box.top + insetY,
+    width: box.width - 2 * insetX, height: box.height - 2 * insetY,
+  };
+  if (rim.width <= 0 || rim.height <= 0) return { x: 0, y: 0, strength: 0, tangent: 0 };
+  const hit = reflection(
+    centreX + dx * Math.cos(angle) - dy * Math.sin(angle),
+    centreY + dx * Math.sin(angle) + dy * Math.cos(angle),
+    stage, rim, radius,
+  );
+  // Normal from the nearest point of the inset rectangle to the arc.
+  const r = Math.min(radius, rim.width / 2, rim.height / 2);
+  const nx = hit.x - Math.max(r, Math.min(rim.width - r, hit.x));
+  const ny = hit.y - Math.max(r, Math.min(rim.height - r, hit.y));
+  return { ...hit, tangent: Math.atan2(nx, -ny) };
+}

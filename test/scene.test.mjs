@@ -5,7 +5,7 @@ import { gunzipSync } from 'node:zlib';
 import { defaultLight, lightAt, lightPosition, project, scenePoint } from '../src/scripts/scene/camera.mjs';
 import { paths } from '../src/scripts/scene/paths.mjs';
 import { heads, length, period, route, segments } from '../src/scripts/scene/emission.mjs';
-import { createMotion, reflection } from '../src/scripts/scene/lighting.mjs';
+import { bevelReflection, createMotion, reflection } from '../src/scripts/scene/lighting.mjs';
 import { startScene } from '../src/scripts/scene/controller.mjs';
 import { decodeMesh } from '../src/scripts/scene/assets.mjs';
 
@@ -265,4 +265,19 @@ test('fallback image is visible before hydration and the pause control starts hi
   assert.match(page, /querySelector\('\[data-hero-motion-toggle\]'\)/);
   const footer = readFileSync(new URL('../src/components/Footer.astro', import.meta.url), 'utf8');
   assert.match(footer, /data-hero-motion-toggle hidden/);
+});
+
+test('master bevels reflect the same default light at the measured upper rims', () => {
+  const stage = { width: 1586, height: 992 };
+  const [x, y] = lightPosition(defaultLight);
+  const panel = { left: 1117, top: 599, width: 405, height: 286 };
+  const nav = { left: 1056, top: 40, width: 79, height: 44 };
+  const project = (...args) => bevelReflection(x * stage.width, y * stage.height, stage, ...args);
+  const large = project(panel, 22, 24, 0, 0);
+  const small = project(nav, 12, -54, 2, 4);
+  near(large.x, 356, 4);
+  near(large.y, 0);
+  near(small.x, 69, 3);
+  near(small.y, 2, 2);
+  assert.ok(small.tangent > 0 && small.tangent < Math.PI / 2);
 });

@@ -1,7 +1,7 @@
 import { defaultLight, lightPosition, scene } from './camera.mjs';
 import { loadAssets } from './assets.mjs';
 import { createRenderer } from './renderer.mjs';
-import { createMotion, reflection } from './lighting.mjs';
+import { bevelReflection, createMotion, reflection } from './lighting.mjs';
 
 const pauseKey = 'forgepool.scene.paused';
 function savedPause() {
@@ -21,6 +21,7 @@ export function startScene(stage, button, options = {}) {
   const low = options.low ?? (!pointer.matches || navigator.hardwareConcurrency <= 4);
   const preset = options.light ?? defaultLight;
   let motion = createMotion(preset);
+  const trackStaticGlass = page.classList?.contains('master');
   const surfaces = [...page.querySelectorAll('.panel, .nav-link[aria-current]')];
   let light = preset;
   let time = options.time ?? 0;
@@ -32,12 +33,19 @@ export function startScene(stage, button, options = {}) {
     const rect = stage.getBoundingClientRect();
     const left = rect.left + rect.width * x;
     const top = rect.top + rect.height * y;
-    const reflections = surfaces.map(surface =>
-      reflection(left, top, rect, surface.getBoundingClientRect(),
-        parseFloat(getComputedStyle(surface).borderTopLeftRadius)));
+    const reflections = surfaces.map(surface => {
+      const style = getComputedStyle(surface);
+      const box = surface.getBoundingClientRect();
+      const radius = parseFloat(style.borderTopLeftRadius);
+      const turn = parseFloat(style.getPropertyValue('--bevel-turn'));
+      if (!Number.isFinite(turn)) return reflection(left, top, rect, box, radius);
+      return bevelReflection(left, top, rect, box, radius, turn,
+        parseFloat(style.borderLeftWidth) - 1, parseFloat(style.borderTopWidth) - 1);
+    });
     page.style.setProperty('--light-position', `${left}px ${top}px`);
     surfaces.forEach((surface, i) => {
       const glint = reflections[i];
+      if (glint.tangent !== undefined) surface.style.setProperty('--glint-tangent', glint.tangent + 'rad');
       surface.style.setProperty('--glint-x', `${glint.x}px`);
       surface.style.setProperty('--glint-y', `${glint.y}px`);
       surface.style.setProperty('--glint-strength', String(glint.strength));
@@ -83,9 +91,13 @@ export function startScene(stage, button, options = {}) {
       light = preset;
       motion = createMotion(preset);
     }
+    if (trackStaticGlass) {
+      updateReflection();
+      return;
+    }
     page.style.removeProperty('--light-position');
     for (const surface of surfaces) {
-      for (const name of ['x', 'y', 'strength']) {
+      for (const name of ['x', 'y', 'strength', 'tangent']) {
         surface.style.removeProperty('--glint-' + name);
       }
     }
@@ -152,7 +164,7 @@ export function startScene(stage, button, options = {}) {
   window.addEventListener('pagehide', stop);
   window.addEventListener('pageshow', visibility);
   function layoutChanged() {
-    if (renderer) updateReflection();
+    if (renderer || trackStaticGlass) updateReflection();
   }
   if (typeof ResizeObserver !== 'undefined') {
     const observer = new ResizeObserver(layoutChanged);
@@ -160,5 +172,6 @@ export function startScene(stage, button, options = {}) {
   }
   window.addEventListener('resize', layoutChanged);
   window.addEventListener('scroll', layoutChanged, { passive: true });
+  layoutChanged();
   start();
 }
