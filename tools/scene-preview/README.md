@@ -10,6 +10,15 @@ npm run dev -- --config tools/scene-preview/astro.config.mjs
 
 Mit der Maus die Lichtquelle bewegen. Beim Verlassen kehrt sie zur Ausgangsposition zurück. Touch verwendet das Standardlicht. Die Schaltfläche hält Licht, Reflexe und Impulse gemeinsam an. Soweit der Browser lokalen Speicher zulässt, bleibt die Pause beim Neuladen aktiv. Für reproduzierbare Vergleiche friert `time` die Szene bei einer Zeit in Sekunden ein. `light` akzeptiert `left`, `center`, `right`, `neutral` oder `below`. Ohne Parameter gilt V7. Der separate Build mit `npm run build -- --config tools/scene-preview/astro.config.mjs` schreibt nach `.astro/scene-preview`.
 
+## AP2.2a · Clear Glass
+
+Bei identischer Uhrzeit und Kamera vergleichen. Variante A verwendet 1 % neutrale Tönung, B 6 %. Beide nutzen 0,5 px Blur. Die aktive Navigation folgt derselben Wahl. A ist der Vorschau-Standard bis zur Entscheidung.
+
+- [Vorschau A](http://127.0.0.1:4322/?glass=a&time=0) · [Vorschau B](http://127.0.0.1:4322/?glass=b&time=0)
+- [Referenzinhalt A](http://127.0.0.1:4322/?content=410&glass=a&time=0) · [Referenzinhalt B](http://127.0.0.1:4322/?content=410&glass=b&time=0)
+
+Die Referenzansicht setzt Text und beide CTA-Muster aus Visual Master 4.10 in dasselbe Panel. Die Muster bleiben ohne Navigation. Die Pause steht außerhalb. Für die Interaktionsprüfung starten, die Lichtposition entlang aller vier Rundungen bewegen und den Fokus per Tab prüfen. Bei reduzierter Bewegung bleibt die Szene statisch. Die Glaswahl ist ausschließlich lokal in dieser Vorschau implementiert.
+
 ## Aufbau
 
 - `camera.mjs` projiziert die V5-Kamera in Blender-Koordinaten mit Z nach oben. Der 760er Ausschnitt wird auf der 1586 × 992 großen Landschaft anhand der V7-Alpha-Grenzen platziert. Die Szene hat eine feste Perspektive.
@@ -17,7 +26,7 @@ Mit der Maus die Lichtquelle bewegen. Beim Verlassen kehrt sie zur Ausgangsposit
 - `emission.mjs` erzeugt 14 endliche Segmente aus den beiden geschlossenen Blender-Pfaden in `paths.mjs` und berechnet die Position beider Lichtpakete. Die projizierten V7-Referenzlängen bleiben für die vier bewegten Segmente erhalten. Deckel und zweite Schleife verwenden den statischen Anfangswert. Die Geometrie bleibt im Weltkoordinatensystem.
 - `renderer.mjs` und `shaders.mjs` verwenden WebGL 2 ohne zusätzliche Bibliothek. Der Stein erhält diffuses und gerichtetes spiegelndes Licht aus der gemeinsamen Position. Die vorhandene Normalenkarte liefert feines und gröberes Relief aus zwei Mip-Stufen. Die gemessene Rauheit beeinflusst Breite und Stärke der Reflexion.
 - `controller.mjs` steuert den Zustand, die Zeit, die CSS-Reflexionen und die Freigabe der GPU-Ressourcen. `assets.mjs` lädt die lokalen Daten und prüft das Mesh. Die Ansicht zeigt zuerst das V7-Ruhebild und wechselt erst nach erfolgreichem Upload, Bilddekodierung und erstem Rendern. Bei reduzierter Bewegung, fehlendem WebGL, Ladefehler oder Kontextverlust bleibt das Ruhebild sichtbar.
-- `pages/index.astro` verwendet BaseLayout, die vorhandene Navigation, Panel, Inter und die Markenfarben. Die Vorschau legt hinter Überschrift und Text jeweils eine weich ausgeblendete Abdunklung. Außerhalb dieser Bereiche bleiben 4–9 % Petrol und 1 px Weichzeichnung. Der Kontrast neuer Inhalte und anderer Bildausschnitte ist separat zu prüfen.
+- `pages/index.astro` verwendet BaseLayout, die vorhandene Navigation, Panel, Inter und die Markenfarben. AP2.2a begrenzt die Kontrasthilfe auf die Schriftkonturen und kurze Textschatten. Der Kontrast neuer Inhalte und anderer Bildausschnitte ist separat zu prüfen.
 
 Die Standardstufe rendert mit 760 × 760 und maximal 30 Aktualisierungen pro Sekunde. Die niedrige Stufe nutzt 480 × 480 und maximal 20 Aktualisierungen pro Sekunde. Beide glätten die Kanten mit bis zu vier Samples. Touch und Geräte mit höchstens vier logischen Prozessoren wählen die niedrige Stufe. Die Werte sind Obergrenzen.
 

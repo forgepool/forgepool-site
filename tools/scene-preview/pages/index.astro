@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../src/layouts/BaseLayout.astro';
+import Icon from '../../../src/components/Icon.astro';
 import Panel from '../../../src/components/Panel.astro';
 import fallback from '../../../src/assets/scene/fallback.webp?url';
 import environment from '../../../src/assets/scene/environment.webp?url';
@@ -25,6 +26,20 @@ const placement = {
     <p>Cardano Stake Pool auf Azure</p>
     <button class="btn btn-secondary" hidden>Animation pausieren</button>
   </Panel>
+  <template id="reference-content">
+    <div class="reference">
+      <p>Zuverlässige Infrastruktur.<br />Klare Kommunikation.</p>
+      <p>Ein nachhaltiger Beitrag zum<br />Cardano-Netzwerk.</p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" aria-disabled="true">
+          <span class="btn-icon"><Icon name="cube" /></span>Projekt Roadmap
+        </button>
+        <button type="button" class="btn btn-secondary" aria-disabled="true">
+          <span class="btn-icon"><Icon name="logo" /></span>Engineering Journal
+        </button>
+      </div>
+    </div>
+  </template>
 </BaseLayout>
 
 <script>
@@ -32,6 +47,18 @@ const placement = {
   import { lightAt } from '../../../src/scripts/scene/camera.mjs';
 
   const params = new URLSearchParams(location.search);
+  const preview = document.querySelector('.scene-preview');
+  const panel = preview.querySelector('.panel');
+  const pause = panel.querySelector('button');
+  preview.dataset.glass = params.get('glass') === 'b' ? 'b' : 'a';
+  if (params.get('content') === '410') {
+    // Keep the pause control accessible outside the reference crop.
+    panel.before(pause);
+    panel.removeAttribute('aria-labelledby');
+    panel.setAttribute('aria-label', 'ForgePool');
+    const reference = document.querySelector<HTMLTemplateElement>('#reference-content');
+    panel.replaceChildren(reference.content.cloneNode(true));
+  }
   const positions = {
     left: lightAt(.08, .28),
     center: lightAt(.5, .28),
@@ -41,7 +68,7 @@ const placement = {
   };
   const name = params.get('light');
   const time = Number(params.get('time'));
-  startScene(document.querySelector('.scene'), document.querySelector('.panel button'), {
+  startScene(document.querySelector('.scene'), pause, {
     light: Object.hasOwn(positions, name) ? positions[name] : undefined,
     time: params.has('time') && Number.isFinite(time) && time >= 0 ? time : undefined,
     low: params.get('quality') === 'low' || undefined,
@@ -52,10 +79,13 @@ const placement = {
   :global(.site-page.scene-preview) {
     position: relative;
     isolation: isolate;
-    --glass-blur: 1px;
+    --glass-blur: .5px;
     --light-position: 96% 28%;
-    --surface-panel: linear-gradient(160deg, rgb(36 59 58 / 9%), rgb(36 59 58 / 4%));
+    --surface-panel: rgb(32 32 32 / 1%);
     --border-panel: rgb(249 236 201 / 46%);
+  }
+  :global(.site-page.scene-preview[data-glass="b"]) {
+    --surface-panel: rgb(32 32 32 / 6%);
   }
   .backdrop {
     position: absolute;
@@ -85,52 +115,91 @@ const placement = {
     min-height: 210px;
     backdrop-filter: blur(var(--glass-blur));
   }
-  /* Keep the landscape clear outside the actual text lines. */
+  /* The contrast edge follows the glyphs, including wrapped lines. */
   :is(h1, p) {
-    position: relative;
-    width: fit-content;
-    text-shadow: 0 1px 3px rgb(13 27 26 / 60%);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 1px rgb(13 27 26 / 60%);
+    text-shadow: 0 0 2px rgb(13 27 26 / 82%), 0 1px 3px rgb(13 27 26 / 50%);
   }
-  :is(h1, p)::before {
-    content: "";
+  .reference p {
+    margin: 0;
+    font-size: clamp(1.125rem, 1.48vw, 1.46rem);
+    line-height: 1.36;
+    font-weight: 400;
+  }
+  @media (min-width: 1600px) {
+    /* At wide aspect ratios the second line crosses the sunlit ridge. */
+    .reference p { text-shadow: 0 0 1px rgb(13 27 26 / 30%), 0 0 2px rgb(13 27 26 / 82%), 0 1px 3px rgb(13 27 26 / 50%); }
+  }
+  .reference p + p { margin-top: var(--space-4); }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  .actions button.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 0 auto;
+    margin: 0;
+    padding: .5rem;
+    min-height: 44px;
+    font-size: .85rem;
+    font-weight: 500;
+    border-radius: 12px;
+    gap: .5rem;
+    cursor: default;
+  }
+  .actions .btn-icon { display: grid; place-items: center; width: 21px; height: 21px; }
+  .actions :global(.btn-icon :is(svg, img)) { width: 21px; height: 21px; }
+  .actions .btn-primary { font-weight: 600; }
+  .actions :global(svg path) { stroke: currentColor; stroke-width: 1; }
+  @media (max-width: 780px) {
+    .actions button.btn { width: 100%; }
+  }
+  :global(.scene-preview .panel:has(.reference)) {
+    padding: clamp(1rem, 2vw, 1.75rem);
+    min-height: 285px;
+    border-radius: 22px;
+  }
+  :global(.scene-preview main) > button.btn {
     position: absolute;
-    z-index: -1;
-    inset: -14px -31px;
-    background: rgb(13 27 26 / 64%);
-    filter: blur(19px);
-    pointer-events: none;
+    bottom: .75rem;
+    right: var(--page-pad);
+    max-width: calc(100% - 2 * var(--page-pad));
+    margin: 0;
   }
-  p::before { background: rgb(13 27 26 / 73%); }
+  @media (min-width: 1001px) {
+    :global(.scene-preview .panel:has(.reference)) { margin-bottom: max(4.5rem, 8.5svh); }
+  }
   h1 { font-size: clamp(1.75rem, 2.5vw, 2.5rem); }
   button { margin-top: var(--space-4); cursor: pointer; }
-  :global(.scene-preview .panel) button.btn {
+  :global(.scene-preview) button.btn-secondary {
     background: var(--brand-petrol);
     min-height: 44px;
   }
-  button[hidden] { display: inline-flex; visibility: hidden; }
+  :global(.scene-preview .actions) button.btn-secondary { background: rgb(22 34 33 / 79%); }
+  :global(.scene-preview) button[hidden] { display: inline-flex; visibility: hidden; }
   :global(.scene-preview.public-theme .btn-secondary::before),
   :global(.scene-preview.public-theme .btn-secondary::after) { content: none; }
-  :global(.scene-preview.public-theme) button.btn:hover { background: color-mix(in srgb, var(--brand-petrol), var(--brand-cream) 12%); }
+  :global(.scene-preview.public-theme) button.btn-secondary:hover { background: color-mix(in srgb, var(--brand-petrol), var(--brand-cream) 12%); }
   /* Clip the core to the real 1px border, including the corner arcs.
      The halo is a separate soft spot with no directional streak. */
   :global(.scene-preview.public-theme :is(.panel, .nav-link[aria-current])) {
     --spot: var(--glint-x, 90%) var(--glint-y, 0px);
-    --core-radius: 21px;
+    --core-radius: min(21px, var(--page-pad));
   }
   :global(.scene-preview.public-theme .nav-link[aria-current]) {
     --core-radius: 10px;
-    backdrop-filter: blur(1px);
-    background-color: rgb(13 27 26 / 22%);
+    backdrop-filter: blur(var(--glass-blur));
+    background: var(--surface-panel);
   }
   :global(.scene-preview.public-theme :is(.panel, .nav-link[aria-current])::before) {
     inset: -1px;
     padding: 1px;
     border-radius: inherit;
     background: radial-gradient(circle var(--core-radius) at var(--spot),
-      white, var(--brand-cream) 12%, rgb(249 236 201 / 42%) 49%, transparent);
+      #fffdf1 4%, var(--brand-cream) 20%, rgb(255 210 151 / 46%) 52%, transparent);
     mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
     mask-composite: exclude;
-    opacity: calc(.34 * var(--glint-strength, .6));
+    opacity: calc(.52 * var(--glint-strength, .6));
   }
   :global(.scene-preview.public-theme :is(.panel, .nav-link[aria-current])::after) {
     width: calc(2 * var(--core-radius));
@@ -139,11 +208,12 @@ const placement = {
     top: calc(var(--glint-y, 0px) - 1px);
     right: auto;
     transform: translate(-50%, -50%);
-    background: radial-gradient(closest-side, var(--brand-cream), transparent);
+    background: radial-gradient(closest-side, #fff5d5 3%, rgb(255 191 107 / 59%) 36%, transparent);
     mask: none;
-    opacity: calc(.105 * var(--glint-strength, .6));
+    opacity: calc(.25 * var(--glint-strength, .6));
   }
   @media (max-width: 1000px) {
+    :global(.scene-preview main:has(.reference)) { padding-bottom: 4.5rem; }
     .scene {
       width: min(245cqw, 128cqh);
       top: 0;
