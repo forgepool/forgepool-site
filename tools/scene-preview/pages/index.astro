@@ -4,6 +4,7 @@ import ButtonLink from '../../../src/components/ButtonLink.astro';
 import Panel from '../../../src/components/Panel.astro';
 import '../hero.css';
 import '../typography.css';
+import '../master.css';
 import fallback from '../../../src/assets/scene/fallback.webp?url';
 import environment from '../../../src/assets/scene/environment.webp?url';
 import { origin, scale, scene } from '../../../src/scripts/scene/camera.mjs';
@@ -16,6 +17,26 @@ const placement = {
 };
 ---
 <BaseLayout title="ForgePool · 3D-Vorschau" pageClass="scene-preview" background="home" publicTheme>
+  <!-- Piecewise sRGB curves at equal input intervals. Keep the environment
+       and the moving canvas separate so the UI never passes through them. -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <filter id="landscape-tone" color-interpolation-filters="sRGB">
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0 .116 .23 .354 .535 .66 .78 .89 1" />
+          <feFuncG type="table" tableValues="0 .125 .249 .363 .513 .644 .757 .88 1" />
+          <feFuncB type="table" tableValues="0 .12 .244 .361 .515 .632 .75 .875 1" />
+        </feComponentTransfer>
+      </filter>
+      <filter id="slate-tone" color-interpolation-filters="sRGB">
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues=".05 .195 .29 .38 .505 .63 .755 .882 1" />
+          <feFuncG type="table" tableValues=".05 .205 .306 .39 .505 .626 .75 .875 1" />
+          <feFuncB type="table" tableValues=".045 .194 .294 .39 .5 .62 .73 .85 .98" />
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
   <div class="backdrop" aria-hidden="true">
     <div class="scene" data-state="fallback">
       <img class="fallback" src={fallback} width="1586" height="992" alt="" fetchpriority="high" />
@@ -55,7 +76,9 @@ const placement = {
   const params = new URLSearchParams(location.search);
   const preview = document.querySelector('.scene-preview');
   const pause = preview.querySelector('[data-hero-motion-toggle]');
-  if (params.get('type') === 'b') preview.dataset.type = 'b';
+  const type = params.get('type');
+  if (type === 'b' || type === 'master') preview.dataset.type = 'b';
+  if (type === 'master') preview.classList.add('master');
   if (params.get('glass') === 'a') preview.dataset.glass = 'a';
   const positions = {
     left: lightAt(.08, .28),
