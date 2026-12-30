@@ -247,16 +247,22 @@ test('reflections stay on all four rounded corners during a complete orbit', () 
   }
 });
 
-test('only glass surfaces track light, and the pause button has no glint', () => {
+test('integrated hero uses real links and reserves the glint for glass', () => {
   const page = readFileSync(new URL('../tools/scene-preview/pages/index.astro', import.meta.url), 'utf8');
-  assert.match(page, /\.btn-secondary::before\),\s*:global\(\.scene-preview\.public-theme \.btn-secondary::after\) \{ content: none;/);
-  assert.match(page, /mask-composite: exclude/);
-  assert.doesNotMatch(page, /--glint-angle/);
+  const css = readFileSync(new URL('../tools/scene-preview/hero.css', import.meta.url), 'utf8');
+  assert.match(page, /<ButtonLink href="\/roadmap\/" variant="primary" icon="cube"/);
+  assert.match(page, /<ButtonLink href="\/blog\/" variant="secondary" icon="logo"/);
+  assert.match(css, /\.btn-secondary::after \{ content: none;/);
+  assert.match(css, /mask-composite: exclude/);
+  assert.doesNotMatch(css, /text-stroke/);
 });
 
 test('fallback image is visible before hydration and the pause control starts hidden', () => {
   const page = readFileSync(new URL('../tools/scene-preview/pages/index.astro', import.meta.url), 'utf8');
   assert.match(page, /data-state="fallback"/);
   assert.match(page, /<img class="fallback" src=\{fallback\}/);
-  assert.match(page, /<button class="btn btn-secondary" hidden>/);
+  assert.match(page, /background="home"/);
+  assert.match(page, /querySelector\('\[data-hero-motion-toggle\]'\)/);
+  const footer = readFileSync(new URL('../src/components/Footer.astro', import.meta.url), 'utf8');
+  assert.match(footer, /data-hero-motion-toggle hidden/);
 });

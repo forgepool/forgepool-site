@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../../src/layouts/BaseLayout.astro';
-import Icon from '../../../src/components/Icon.astro';
+import ButtonLink from '../../../src/components/ButtonLink.astro';
 import Panel from '../../../src/components/Panel.astro';
+import '../hero.css';
 import fallback from '../../../src/assets/scene/fallback.webp?url';
 import environment from '../../../src/assets/scene/environment.webp?url';
 import { origin, scale, scene } from '../../../src/scripts/scene/camera.mjs';
@@ -13,7 +14,7 @@ const placement = {
   width: percent(scene.size * scale, scene.width),
 };
 ---
-<BaseLayout title="ForgePool · 3D-Vorschau" pageClass="scene-preview" publicTheme>
+<BaseLayout title="ForgePool · 3D-Vorschau" pageClass="scene-preview" background="home" publicTheme>
   <div class="backdrop" aria-hidden="true">
     <div class="scene" data-state="fallback">
       <img class="fallback" src={fallback} width="1586" height="992" alt="" fetchpriority="high" />
@@ -21,25 +22,29 @@ const placement = {
       <canvas style={placement}></canvas>
     </div>
   </div>
-  <Panel labelledBy="preview-title">
-    <h1 id="preview-title">ForgePool</h1>
-    <p>Cardano Stake Pool auf Azure</p>
-    <button class="btn btn-secondary" hidden>Animation pausieren</button>
-  </Panel>
-  <template id="reference-content">
-    <div class="reference">
+  <section class="hero" aria-labelledby="home-heading">
+    <div class="hero-copy">
+      <p class="eyebrow">Cardano Stake Pool</p>
+      <h1 id="home-heading">
+        <span>Ein Stake Pool.</span>
+        <span>Transparent betrieben.</span>
+        <span>Langfristig gedacht.</span>
+      </h1>
+    </div>
+    <Panel aria-label="Über ForgePool">
       <p>Zuverlässige Infrastruktur.<br />Klare Kommunikation.</p>
       <p>Ein nachhaltiger Beitrag zum<br />Cardano-Netzwerk.</p>
-      <div class="actions">
-        <button type="button" class="btn btn-primary" aria-disabled="true">
-          <span class="btn-icon"><Icon name="cube" /></span>Projekt Roadmap
-        </button>
-        <button type="button" class="btn btn-secondary" aria-disabled="true">
-          <span class="btn-icon"><Icon name="logo" /></span>Engineering Journal
-        </button>
+      <div class="hero-actions" aria-label="Primäre Aktionen">
+        <ButtonLink href="/roadmap/" variant="primary" icon="cube" label="Projekt Roadmap" />
+        <ButtonLink href="/blog/" variant="secondary" icon="logo" label="Engineering Journal" />
       </div>
-    </div>
-  </template>
+    </Panel>
+    <section class="hero-status" aria-labelledby="home-status-title">
+      <h2 id="home-status-title"><span class="status-dot" aria-hidden="true"></span>Pre-Launch</h2>
+      <p>ForgePool ist noch im Aufbau.</p>
+      <p class="status-note">Launch-Benachrichtigung in Vorbereitung.</p>
+    </section>
+  </section>
 </BaseLayout>
 
 <script>
@@ -48,17 +53,8 @@ const placement = {
 
   const params = new URLSearchParams(location.search);
   const preview = document.querySelector('.scene-preview');
-  const panel = preview.querySelector('.panel');
-  const pause = panel.querySelector('button');
-  preview.dataset.glass = params.get('glass') === 'b' ? 'b' : 'a';
-  if (params.get('content') === '410') {
-    // Keep the pause control accessible outside the reference crop.
-    panel.before(pause);
-    panel.removeAttribute('aria-labelledby');
-    panel.setAttribute('aria-label', 'ForgePool');
-    const reference = document.querySelector<HTMLTemplateElement>('#reference-content');
-    panel.replaceChildren(reference.content.cloneNode(true));
-  }
+  const pause = preview.querySelector('[data-hero-motion-toggle]');
+  if (params.get('glass') === 'a') preview.dataset.glass = 'a';
   const positions = {
     left: lightAt(.08, .28),
     center: lightAt(.5, .28),
@@ -74,167 +70,3 @@ const placement = {
     low: params.get('quality') === 'low' || undefined,
   });
 </script>
-
-<style>
-  :global(.site-page.scene-preview) {
-    position: relative;
-    isolation: isolate;
-    --glass-blur: .5px;
-    --light-position: 96% 28%;
-    --surface-panel: rgb(32 32 32 / 1%);
-    --border-panel: rgb(249 236 201 / 46%);
-  }
-  :global(.site-page.scene-preview[data-glass="b"]) {
-    --surface-panel: rgb(32 32 32 / 6%);
-  }
-  .backdrop {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    container-type: size;
-  }
-  .scene {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: max(100cqw, 159.879cqh);
-    aspect-ratio: 1586 / 992;
-    transform: translate(-50%, -50%);
-  }
-  .scene img, canvas { position: absolute; }
-  .scene img { width: 100%; height: 100%; }
-  canvas { aspect-ratio: 1; }
-  .scene[data-state="fallback"] :is(canvas, .environment),
-  .scene[data-state="ready"] .fallback { visibility: hidden; }
-  :global(.scene-preview .site-footer) { display: none; }
-  :global(.scene-preview main) { display: flex; align-items: flex-end; justify-content: flex-end; }
-  :global(.scene-preview .panel) {
-    width: min(27vw, 405px);
-    margin-bottom: 8svh;
-    min-height: 210px;
-    backdrop-filter: blur(var(--glass-blur));
-  }
-  /* The contrast edge follows the glyphs, including wrapped lines. */
-  :is(h1, p) {
-    paint-order: stroke fill;
-    -webkit-text-stroke: 1px rgb(13 27 26 / 60%);
-    text-shadow: 0 0 2px rgb(13 27 26 / 82%), 0 1px 3px rgb(13 27 26 / 50%);
-  }
-  .reference p {
-    margin: 0;
-    font-size: clamp(1.125rem, 1.48vw, 1.46rem);
-    line-height: 1.36;
-    font-weight: 400;
-  }
-  @media (min-width: 1600px) {
-    /* At wide aspect ratios the second line crosses the sunlit ridge. */
-    .reference p { text-shadow: 0 0 1px rgb(13 27 26 / 30%), 0 0 2px rgb(13 27 26 / 82%), 0 1px 3px rgb(13 27 26 / 50%); }
-  }
-  .reference p + p { margin-top: var(--space-4); }
-  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
-  .actions button.btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1 0 auto;
-    margin: 0;
-    padding: .5rem;
-    min-height: 44px;
-    font-size: .85rem;
-    font-weight: 500;
-    border-radius: 12px;
-    gap: .5rem;
-    cursor: default;
-  }
-  .actions .btn-icon { display: grid; place-items: center; width: 21px; height: 21px; }
-  .actions :global(.btn-icon :is(svg, img)) { width: 21px; height: 21px; }
-  .actions .btn-primary { font-weight: 600; }
-  .actions :global(svg path) { stroke: currentColor; stroke-width: 1; }
-  @media (max-width: 780px) {
-    .actions button.btn { width: 100%; }
-  }
-  :global(.scene-preview .panel:has(.reference)) {
-    padding: clamp(1rem, 2vw, 1.75rem);
-    min-height: 285px;
-    border-radius: 22px;
-  }
-  :global(.scene-preview main) > button.btn {
-    position: absolute;
-    bottom: .75rem;
-    right: var(--page-pad);
-    max-width: calc(100% - 2 * var(--page-pad));
-    margin: 0;
-  }
-  @media (min-width: 1001px) {
-    :global(.scene-preview .panel:has(.reference)) { margin-bottom: max(4.5rem, 8.5svh); }
-  }
-  h1 { font-size: clamp(1.75rem, 2.5vw, 2.5rem); }
-  button { margin-top: var(--space-4); cursor: pointer; }
-  :global(.scene-preview) button.btn-secondary {
-    background: var(--brand-petrol);
-    min-height: 44px;
-  }
-  :global(.scene-preview .actions) button.btn-secondary { background: rgb(22 34 33 / 79%); }
-  :global(.scene-preview) button[hidden] { display: inline-flex; visibility: hidden; }
-  :global(.scene-preview.public-theme .btn-secondary::before),
-  :global(.scene-preview.public-theme .btn-secondary::after) { content: none; }
-  :global(.scene-preview.public-theme) button.btn-secondary:hover { background: color-mix(in srgb, var(--brand-petrol), var(--brand-cream) 12%); }
-  /* Clip the core to the real 1px border, including the corner arcs.
-     The halo is a separate soft spot with no directional streak. */
-  :global(.scene-preview.public-theme :is(.panel, .nav-link[aria-current])) {
-    --spot: var(--glint-x, 90%) var(--glint-y, 0px);
-    --core-radius: min(21px, var(--page-pad));
-  }
-  :global(.scene-preview.public-theme .nav-link[aria-current]) {
-    --core-radius: 10px;
-    backdrop-filter: blur(var(--glass-blur));
-    background: var(--surface-panel);
-  }
-  :global(.scene-preview.public-theme :is(.panel, .nav-link[aria-current])::before) {
-    inset: -1px;
-    padding: 1px;
-    border-radius: inherit;
-    background: radial-gradient(circle var(--core-radius) at var(--spot),
-      #fffdf1 4%, var(--brand-cream) 20%, rgb(255 210 151 / 46%) 52%, transparent);
-    mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
-    mask-composite: exclude;
-    opacity: calc(.52 * var(--glint-strength, .6));
-  }
-  :global(.scene-preview.public-theme :is(.panel, .nav-link[aria-current])::after) {
-    width: calc(2 * var(--core-radius));
-    height: calc(2 * var(--core-radius));
-    left: calc(var(--glint-x, 90%) - 1px);
-    top: calc(var(--glint-y, 0px) - 1px);
-    right: auto;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(closest-side, #fff5d5 3%, rgb(255 191 107 / 59%) 36%, transparent);
-    mask: none;
-    opacity: calc(.25 * var(--glint-strength, .6));
-  }
-  @media (max-width: 1000px) {
-    :global(.scene-preview main:has(.reference)) { padding-bottom: 4.5rem; }
-    .scene {
-      width: min(245cqw, 128cqh);
-      top: 0;
-      transform: translateX(-50%);
-      mask-image: linear-gradient(black 82%, transparent);
-    }
-    :global(.scene-preview .panel) { width: min(100%, 405px); margin: 0 auto; }
-    :global(.scene-preview main) { padding-top: min(60vw, 48svh); }
-  }
-  @media (max-width: 600px) {
-
-    :global(.scene-preview main) { padding-top: min(75vw, 46svh); }
-  }
-  @media (max-width: 1000px) and (min-width: 601px) and (max-height: 560px) {
-    .scene {
-      width: 150cqh;
-      left: 32%;
-      mask-image: linear-gradient(black 82%, transparent), linear-gradient(90deg, black 80%, transparent);
-      mask-composite: intersect;
-    }
-    :global(.scene-preview main) { padding-top: 0; }
-    :global(.scene-preview .panel) { width: 36vw; margin: 0; }
-  }
-</style>

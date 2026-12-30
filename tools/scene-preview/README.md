@@ -10,14 +10,15 @@ npm run dev -- --config tools/scene-preview/astro.config.mjs
 
 Mit der Maus die Lichtquelle bewegen. Beim Verlassen kehrt sie zur Ausgangsposition zurück. Touch verwendet das Standardlicht. Die Schaltfläche hält Licht, Reflexe und Impulse gemeinsam an. Soweit der Browser lokalen Speicher zulässt, bleibt die Pause beim Neuladen aktiv. Für reproduzierbare Vergleiche friert `time` die Szene bei einer Zeit in Sekunden ein. `light` akzeptiert `left`, `center`, `right`, `neutral` oder `below`. Ohne Parameter gilt V7. Der separate Build mit `npm run build -- --config tools/scene-preview/astro.config.mjs` schreibt nach `.astro/scene-preview`.
 
-## AP2.2a · Clear Glass
+## AP2.3 · Integrated Hero Review
 
-Bei identischer Uhrzeit und Kamera vergleichen. Variante A verwendet 1 % neutrale Tönung, B 6 %. Beide nutzen 0,5 px Blur. Die aktive Navigation folgt derselben Wahl. A ist der Vorschau-Standard bis zur Entscheidung.
+Die Vorschau verwendet Header und Footer aus BaseLayout, Panel und ButtonLink. Die Zielseiten der Links gehören zum öffentlichen Build. Für die vollständige lokale Linkprüfung zuerst den Inhalt von `dist` in ein leeres Verzeichnis kopieren, dann den Inhalt von `.astro/scene-preview` darüberlegen und dieses Verzeichnis nur auf Loopback bereitstellen.
 
-- [Vorschau A](http://127.0.0.1:4322/?glass=a&time=0) · [Vorschau B](http://127.0.0.1:4322/?glass=b&time=0)
-- [Referenzinhalt A](http://127.0.0.1:4322/?content=410&glass=a&time=0) · [Referenzinhalt B](http://127.0.0.1:4322/?content=410&glass=b&time=0)
+- [Kontrolle A](http://127.0.0.1:4322/?glass=a&time=0) mit 1 % neutraler Tönung, 0,5 px Blur und ohne Texthilfe
+- [Review](http://127.0.0.1:4322/?time=0) mit 2 % Tönung und 2 px Blur. Auf dem Desktop begrenzt ein lokaler Schatten die Kontrastverluste an den Dünenkämmen. Die gemeinsame Glanzprojektion bleibt in beiden Ansichten aktiv.
+- Bei 1440 × 900 und 1280 × 600 die Unterkante von Pre-Launch und Panel sowie den Fokus bis zur Pause prüfen. Mobil und bei 200 % Zoom zum Inhalt scrollen, das Menü mit Escape schließen und den Fokus prüfen.
 
-Die Referenzansicht setzt Text und beide CTA-Muster aus Visual Master 4.10 in dasselbe Panel. Die Muster bleiben ohne Navigation. Die Pause steht außerhalb. Für die Interaktionsprüfung starten, die Lichtposition entlang aller vier Rundungen bewegen und den Fokus per Tab prüfen. Bei reduzierter Bewegung bleibt die Szene statisch. Die Glaswahl ist ausschließlich lokal in dieser Vorschau implementiert.
+Die Versuche bleiben auf die Vorschau beschränkt. Vor einer Migration sind die visuelle Freigabe, der Abgleich auf echter Mobilhardware, ein aktuelles statisches Bild und die dauerhafte Sicherung des vollständigen Masters erforderlich.
 
 ## Aufbau
 
