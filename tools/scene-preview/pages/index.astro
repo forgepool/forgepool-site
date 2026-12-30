@@ -3,6 +3,7 @@ import BaseLayout from '../../../src/layouts/BaseLayout.astro';
 import ButtonLink from '../../../src/components/ButtonLink.astro';
 import Panel from '../../../src/components/Panel.astro';
 import '../hero.css';
+import '../typography.css';
 import fallback from '../../../src/assets/scene/fallback.webp?url';
 import environment from '../../../src/assets/scene/environment.webp?url';
 import { origin, scale, scene } from '../../../src/scripts/scene/camera.mjs';
@@ -54,6 +55,7 @@ const placement = {
   const params = new URLSearchParams(location.search);
   const preview = document.querySelector('.scene-preview');
   const pause = preview.querySelector('[data-hero-motion-toggle]');
+  if (params.get('type') === 'b') preview.dataset.type = 'b';
   if (params.get('glass') === 'a') preview.dataset.glass = 'a';
   const positions = {
     left: lightAt(.08, .28),
