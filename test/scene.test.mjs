@@ -281,3 +281,12 @@ test('master bevels reflect the same default light at the measured upper rims', 
   near(small.y, 2, 2);
   assert.ok(small.tangent > 0 && small.tangent < Math.PI / 2);
 });
+
+test('master glass uses the lit rim for both the core and its bloom', () => {
+  const css = readFileSync(new URL('../tools/scene-preview/master.css', import.meta.url), 'utf8');
+  // A rotated straight streak can escape the corner even when its centre is correct.
+  assert.doesNotMatch(css, /--glint-tangent/);
+  assert.match(css, /::before\s*\{[^}]*background:\s*var\(--edge-light\)/);
+  assert.match(css, /::after\s*\{[^}]*mask:\s*var\(--edge-light\)[^}]*filter:\s*blur\(/);
+  assert.match(css, /::after\s*\{[^}]*background:\s*var\(--edge-light\)[^}]*background-clip:\s*border-area/);
+});
