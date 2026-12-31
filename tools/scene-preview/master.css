@@ -26,13 +26,15 @@
 .master.scene-preview.public-theme .panel {
   --bevel-turn: 24;
   --core-radius: 36px;
+  --core-edge: 48%;
   --glow-width: 78px;
   --glow-height: 28px;
 }
 .master.scene-preview.public-theme .nav-link[aria-current] {
   --bevel-turn: -54;
   --core-radius: 14px;
-  --halo: 38%;
+  --core-edge: 26%;
+  --core-color: 255 252 225;
   --glow-width: 32px;
   --glow-height: 22px;
   border-color: transparent;
@@ -50,9 +52,9 @@
 }
 .master.scene-preview.public-theme :is(.panel, .nav-link[aria-current])::before {
   background: radial-gradient(circle var(--core-radius) at var(--spot),
-    rgb(255 253 241 / calc(1.35 * var(--glint-strength, .8))) 7%,
-    rgb(255 218 166 / var(--glint-strength, .8)) 20%,
-    rgb(255 204 133 / calc(.35 * var(--glint-strength, .8))) 54%, transparent),
+    rgb(var(--core-color, 255 253 241) / calc(1.35 * var(--glint-strength, .8))) 7%,
+    rgb(255 242 211 / var(--glint-strength, .8)) var(--core-edge),
+    rgb(255 239 202 / calc(.58 * var(--glint-strength, .8))) 76%, transparent),
     var(--rim, linear-gradient(transparent, transparent));
 }
 .master.scene-preview.public-theme .nav-link[aria-current]::before {
@@ -63,9 +65,21 @@
   width: var(--glow-width);
   height: var(--glow-height);
   transform: translate(-50%, -50%) rotate(var(--glint-tangent, 0rad));
-  background:
-    radial-gradient(ellipse closest-side, rgb(255 188 106 / var(--halo, 50%)), rgb(255 188 106 / 14%) 52%, transparent);
   opacity: var(--glint-strength, .6);
+}
+.master.scene-preview.public-theme .nav-link[aria-current]::after {
+  /* Keep the tiny core on the masked rim. A rotated subpixel streak
+     would shimmer as the tangent turns around this short radius. */
+  background: radial-gradient(ellipse closest-side,
+    rgb(255 239 196 / 32%), rgb(255 201 131 / 17%) 52%, transparent);
+}
+.master.scene-preview.public-theme .panel::after {
+  /* Paint the white-gold centre above the halo so the glow cannot tint
+     the brightest contour pixels orange. Both follow the bevel tangent. */
+  background:
+    radial-gradient(ellipse 7px 1px, #fffffa 25%, transparent),
+    radial-gradient(ellipse 28px 3px, #ffebbf 15%, rgb(255 222 170 / 66%) 49%, transparent),
+    radial-gradient(ellipse closest-side, rgb(255 195 117 / 45%), rgb(255 201 131 / 17%) 52%, transparent);
 }
 @media (min-width: 1001px) and (aspect-ratio > 6/5) {
   .master.scene-preview { --page-pad: min(4vw, 72px); }
