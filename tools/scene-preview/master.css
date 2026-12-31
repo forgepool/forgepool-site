@@ -28,7 +28,8 @@
   --core-radius: 36px;
   --core-edge: 48%;
   --spill-blur: 1.2px;
-  --bloom-blur: 4px;
+  --warm-bloom: drop-shadow(0 0 2px #ffd79f) drop-shadow(0 0 2px #ffcc9299)
+    drop-shadow(0 0 4px #ffce99bd) drop-shadow(0 0 9px #ffd39e);
 }
 .master.scene-preview.public-theme .nav-link[aria-current] {
   --bevel-turn: -54;
@@ -36,7 +37,8 @@
   --core-edge: 26%;
   --core-color: 255 252 225;
   --spill-blur: 1px;
-  --bloom-blur: 2.5px;
+  --warm-bloom: drop-shadow(0 0 3px #ffb970) drop-shadow(0 0 6px #ffb970)
+    drop-shadow(0 0 9px #ffb970);
   border-color: transparent;
   border-radius: 12px;
   background: rgb(249 236 201 / 3%) padding-box;
@@ -81,7 +83,8 @@
   mask: var(--edge-light);
   z-index: -1;
   opacity: 1;
-  filter: blur(var(--spill-blur)) drop-shadow(0 0 2px #ffbd68) drop-shadow(0 0 var(--bloom-blur) #ffbb62);
+  /* Each pass spreads the previous arc's alpha. The last pass softens the outer falloff. */
+  filter: blur(var(--spill-blur)) var(--warm-bloom);
 }
 @supports (background-clip: border-area) {
   .master.scene-preview.public-theme :is(.panel, .nav-link[aria-current])::after {
