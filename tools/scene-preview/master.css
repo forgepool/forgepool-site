@@ -4,7 +4,8 @@
   --glass-blur: 6px;
   --border-panel: rgb(249 236 201 / 68%);
 }
-.master .environment, .master .fallback { filter: url(#landscape-tone); }
+/* The fallback is the final composited scene with both tone curves baked in. */
+.master .environment { filter: url(#landscape-tone); }
 .master .scene canvas { filter: url(#slate-tone); }
 .master .hero .eyebrow { color: #8ed0ee; }
 .master .hero .panel {

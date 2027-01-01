@@ -49,7 +49,13 @@ Die fünf Laufzeitdateien stammen aus dem vom Owner bereitgestellten Paket FP02.
 | Rock047 Color 2K, 10.219.784 Bytes | `slate.webp`, 1024², Petrol-Farbrampe | 377.546 |
 | NormalGL, Roughness und Displacement 2K, 33.458.406 Bytes | `surface.png`, 768², Normalen XY und Rauheit | 1.419.904 |
 | Landschaft, V3-Bloom, V3-Grade und V4-Sand, 3.329.684 Bytes | `environment.webp`, 1586 × 992 | 70.516 |
-| V7-Szene ohne UI, 1.719.571 Bytes | `fallback.webp`, 1586 × 992 | 107.376 |
+| Master 46eb552 ohne UI, Standardlicht bei t = 0 | `fallback.webp`, 1586 × 992 | 566.232 |
+
+## Visueller Stand 46eb552
+
+Die Master-Vorschau nutzt die Lichtprofile in `glass-profile.mjs` und zeichnet die beiden Ränder mit `glass-light.mjs` über der bestehenden Lichtprojektion. Der statische Hintergrund enthält die Tonwertkurven von Landschaft und Würfel. Navigation, Text und Glas bleiben im Browser.
+
+Für die Aufnahme in Edge `?type=master&time=0` bei 1586 × 992 und DPR 1 öffnen. Nach `data-state="ready"` die UI per visibility ausblenden, die Szene und SVG-Filter sichtbar lassen. Den PNG-Screenshot mit `ffmpeg -i scene.png -c:v libwebp -lossless 1 -compression_level 6 fallback.webp` kodieren. Das Ruhebild nach Kontextverlust mit der Aufnahme vergleichen.
 
 ## Vollständiger Master und reproduzierbarer Export
 
@@ -68,7 +74,7 @@ AP2 stammt aus dem C.1-Master mit dem Exportskript bei `6abf89e`. SHA-256 der ve
 
 `export.py` prüft den ausgewerteten Körper, seine Normalen, Orientierung, Volumen, Manifold-Kanten, Material und die Abstände der beiden Kurven zum Stein. Das Mesh passt ohne Decimation und ohne Entfernen von Innen- oder Außenflächen in das bestehende Format. UV-Nähte und abweichende Normalen erzeugen getrennte Web-Vertices. Der Test verschweißt sie anhand der quantisierten Koordinaten und prüft jede gerichtete Dreieckskante mit ihrem Gegenstück.
 
-Der Bake mittelt die ursprünglichen 2K-Scans in linearen 2×2-Blöcken, wertet die Petrol-Rampe aus und kombiniert NormalGL mit dem Höhengefälle. Die Normalenkomponenten und Rauheit werden gemeinsam mit Lanczos auf 768² reduziert. Der 1024²-Versuch erhöhte die Größe der Map auf 2.598.121 Bytes bei geringer zusätzlicher Detailwirkung. Die lokalen V3/V4-Landschafts- und V7-Fallback-Dateien werden beim Modell-Export nicht neu kodiert.
+Der Bake mittelt die ursprünglichen 2K-Scans in linearen 2×2-Blöcken, wertet die Petrol-Rampe aus und kombiniert NormalGL mit dem Höhengefälle. Die Normalenkomponenten und Rauheit werden gemeinsam mit Lanczos auf 768² reduziert. Der 1024²-Versuch erhöhte die Größe der Map auf 2.598.121 Bytes bei geringer zusätzlicher Detailwirkung. Die lokalen V3/V4-Landschafts- und Fallback-Dateien werden beim Modell-Export nicht neu kodiert.
 
 Vor Übernahme der drei Assets nach `src/assets/scene` und der Pfade nach `src/scripts/scene` die ausgegebenen SHA-256-Werte vergleichen. Referenzwerte für zwei lokale Windows-Läufe mit identischen Werkzeugen:
 
