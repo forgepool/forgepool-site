@@ -70,6 +70,7 @@ const placement = {
 </BaseLayout>
 
 <script>
+  import { mountGlass } from '../glass-light.mjs';
   import { startScene } from '../../../src/scripts/scene/controller.mjs';
   import { lightAt } from '../../../src/scripts/scene/camera.mjs';
 
@@ -78,7 +79,10 @@ const placement = {
   const pause = preview.querySelector('[data-hero-motion-toggle]');
   const type = params.get('type');
   if (type === 'b' || type === 'master') preview.dataset.type = 'b';
-  if (type === 'master') preview.classList.add('master');
+  if (type === 'master') {
+    preview.classList.add('master');
+    mountGlass(preview);
+  }
   if (params.get('glass') === 'a') preview.dataset.glass = 'a';
   const positions = {
     left: lightAt(.08, .28),

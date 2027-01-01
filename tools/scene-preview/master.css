@@ -5,7 +5,7 @@
   --border-panel: rgb(249 236 201 / 68%);
 }
 .master .environment, .master .fallback { filter: url(#landscape-tone); }
-.master canvas { filter: url(#slate-tone); }
+.master .scene canvas { filter: url(#slate-tone); }
 .master .hero .eyebrow { color: #8ed0ee; }
 .master .hero .panel {
   backdrop-filter: blur(var(--glass-blur)) contrast(.84);
@@ -20,6 +20,23 @@
 .master .hero-actions .btn-secondary:hover { background: var(--brand-petrol); }
 .master .hero-actions .btn { border-radius: 12px; }
 .master .hero-actions .btn-icon img { filter: brightness(0) invert(93%) sepia(22%) saturate(450%); }
+
+/* A single transparent layer replaces both CSS glints once ready.
+   Leave the existing CSS fallback intact when canvas is unavailable. */
+.master.scene-preview.public-theme :is(.panel,.nav-link[aria-current])[data-profile] {
+  border-color: transparent;
+  isolation: isolate;
+}
+.master.scene-preview.public-theme :is(.panel,.nav-link[aria-current])[data-profile]::before,
+.master.scene-preview.public-theme :is(.panel,.nav-link[aria-current])[data-profile]::after {
+  content: none;
+}
+.master .glass-light {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  z-index: -1;
+}
 
 /* Calibrate the bevel directions against the two 4.10 highlights.
    The controller projects the same moving light onto both contours. */
