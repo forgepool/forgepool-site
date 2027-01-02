@@ -126,7 +126,7 @@ Markdown oder Frontmatter über öffentliche Pfade wie
 
 ## Lokale Entwicklung
 
-Astro 7 benötigt Node.js 22.12.0 oder neuer. Für eine reproduzierbare lokale
+Astro 7.5.8 benötigt Node.js 22.23.4 oder neuer. Für eine reproduzierbare lokale
 Installation und die im Repository vorhandenen Skripte:
 
 ```powershell
@@ -139,6 +139,13 @@ npm run preview
 
 `npm run build` erzeugt die statische Ausgabe unter `dist/`. Das Repository
 definiert derzeit keine eigenen `lint`- oder `typecheck`-Skripte.
+
+### SVGO und Sicherheitsupdates
+
+Astro bindet SVGO 4.1.0 ein. Dessen Versionsbereiche schließen die Korrekturen
+für css-what und domutils aus. Daher begrenzt package.json die Overrides auf
+diese SVGO-Version. Bei einem SVGO-Update die Overrides neu bewerten,
+npm ci und npm audit ausführen und den Selektortest sowie beide Builds prüfen.
 
 ## Projektstruktur
 
