@@ -160,29 +160,23 @@ und steht unter der [SIL Open Font License](public/fonts/OFL-Inter.txt).
 
 ## Startseite – Hero
 
-Die Startseite verwendet dieselben öffentlichen Routen, Header-, Footer-,
-Panel- und Button-Komponenten wie die übrige Website. Die Gestaltung ist nur
-auf `home-page` begrenzt. `home.css` verantwortet die Hero-Komposition,
-`home-shell.css` die Startseiten-Variante der Seitenshell und
-`hero-scene.css` das responsive Hintergrundmotiv.
+Die Startseite und die [isolierte Vorschau](tools/scene-preview/README.md)
+verwenden dieselbe Komponente `HeroScene.astro`. Die Startseite aktiviert das
+freigegebene Profil direkt im HTML. Varianten und Diagnoseparameter sind
+auf den Vorschau-Einstieg beschränkt. `home.css`, `hero-type.css` und
+`hero-master.css` ergänzen die gemeinsamen Tokens und die Seitenshell.
 
-`HeroScene.astro` lädt ein statisches, lokal ausgeliefertes WebP
-(`public/images/backgrounds/forgepool-hero-v4.webp`, 1672 × 941, < 500 KiB).
-Der Würfel und der Sand bleiben statisch. Die beiden lokal berechneten
-Lichteffekte befinden sich in `hero-light-effects.mjs`, die Zeitsteuerung und
-Bewegungspause in `hero-motion.mjs`. Ohne JavaScript, bei Canvas-Fehlern,
-bei pausierter Bewegung und standardmäßig bei Reduced Motion bleibt
-das Originalbild sichtbar. Hintergrundtabs stoppen die Animation;
-die sichtbare Animation ist auf circa 30 FPS begrenzt. Keine externe
-Video- oder Animationsabhängigkeit.
+`src/scripts/scene/hero.mjs` verbindet die Glasprofile mit dem WebGL-Renderer.
+Die Szene bezieht Mesh und Texturen vom eigenen Ursprung und speichert
+die Pause lokal unter `forgepool.scene.paused`. Bei Reduced Motion oder
+WebGL-Ausfall zeigt sie die eingefrorene Szene aus `src/assets/scene`.
+Navigation, Inhalt und Aktionen bleiben HTML. Der reguläre Build erzeugt
+statische Dateien. Für die Abnahme `npm test` und `npm run build` sowie
+den Vorschau-Build ausführen und die Startseite mit dem Master vergleichen.
 
-Review: Desktop 1440 × 900 und 1280 × 600 ohne reguläres Scrollen;
-bei Zoom oder zu wenig Platz darf der Inhalt natürlich scrollen. Mobil
-u. a. 390 × 844 und die Menü-Breakpoints prüfen. Testfälle: sichtbarer
-Tastaturfokus, Escape, Tab/Shift+Tab, Kontrast über hellen Bildteilen,
-statischer Fallback, Pause, Reduced Motion, Hintergrundtab und
-Lade-/Renderleistung. `npm test` enthält die Motion-Steuerung und das
-Asset-Größenbudget; Browser-Abnahme bleibt separat erforderlich.
+Für einen Rollback den Integrationscommit über einen separaten Revert-PR
+zurücknehmen. Der vorherige Stand `12ac97e` enthält den vollständigen
+V4-Hero und die isolierte Scene Engine.
 
 ## Repository- und Workflow-Schutz
 

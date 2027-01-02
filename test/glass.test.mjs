@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { glassProfile } from '../tools/scene-preview/glass-profile.mjs';
+import { glassProfile } from '../src/scripts/scene/glass-profile.mjs';
 
 // Owner's AP2.3c.3 sRGB fixtures, sampled across each selected glint.
 const checks = {
