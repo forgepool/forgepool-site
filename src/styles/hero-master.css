@@ -38,6 +38,12 @@
   pointer-events: none;
   z-index: -1;
 }
+@media (max-width: 1000px) {
+  /* The bloom canvas extends beyond the link. Keep it out of the menu's scroll area. */
+  .master.home-page.public-theme .nav-link[aria-current] {
+    overflow: clip;
+  }
+}
 
 /* Calibrate the bevel directions against the two 4.10 highlights.
    The controller projects the same moving light onto both contours. */

@@ -1,0 +1,18 @@
+---
+import Homepage from '../../../src/pages/index.astro';
+---
+<Homepage />
+<style is:global>
+  @media (min-width: 1001px) {
+    /* Compare all three sizes with identical spacing and room for both labels. */
+    .master.home-page.hero-type[data-cta-frame] .hero .panel { width: 410px; }
+    .home-page[data-cta="14"] .hero-actions .btn { font-size: 14px; }
+    .home-page[data-cta="15"] .hero-actions .btn { font-size: 15px; }
+  }
+</style>
+<script>
+  const size = new URLSearchParams(location.search).get('size');
+  const home = document.querySelector<HTMLElement>('.home-page');
+  if (home && new URLSearchParams(location.search).has('wide')) home.dataset.ctaFrame = '';
+  if (home && (size === '14' || size === '15')) home.dataset.cta = size;
+</script>
