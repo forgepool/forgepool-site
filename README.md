@@ -122,7 +122,7 @@ noch aus `publishedAt` abgeleitet.
 Artikelbezogene Medien liegen unter `public/media/blog/<slug>/` und werden aus
 Markdown oder Frontmatter über öffentliche Pfade wie
 `/media/blog/<slug>/hero.webp` referenziert. Weitere Hinweise stehen in
-[`public/media/blog/README.md`](public/media/blog/README.md).
+[`BLOG_MEDIA.md`](BLOG_MEDIA.md).
 
 ## Lokale Entwicklung
 
