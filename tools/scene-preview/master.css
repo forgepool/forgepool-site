@@ -1,0 +1,143 @@
+/* Visual Master 4.10 at 1586 × 992. Inherit the B layout on narrow screens. */
+.scene-preview.master {
+  overflow-x: clip;
+  --glass-blur: 6px;
+  --border-panel: rgb(249 236 201 / 68%);
+}
+/* The fallback is the final composited scene with both tone curves baked in. */
+.master .environment { filter: url(#landscape-tone); }
+.master .scene canvas { filter: url(#slate-tone); }
+.master .hero .eyebrow { color: #8ed0ee; }
+.master .hero .panel {
+  backdrop-filter: blur(var(--glass-blur)) contrast(.84);
+  background: linear-gradient(rgb(44 50 46 / 25%), rgb(68 49 24 / 25%) 36%, rgb(126 93 47 / 12%) 62%, rgb(28 29 22 / 14%));
+}
+.master .hero-actions .btn-primary {
+  background: color-mix(in srgb, var(--brand-sand) 60%, var(--brand-sand-light));
+  color: #151e1f;
+}
+.master .hero-actions .btn-secondary { background: rgb(68 70 60 / 90%); }
+.master .hero-actions .btn-primary:hover { background: var(--brand-cream); }
+.master .hero-actions .btn-secondary:hover { background: var(--brand-petrol); }
+.master .hero-actions .btn { border-radius: 12px; }
+.master .hero-actions .btn-icon img { filter: brightness(0) invert(93%) sepia(22%) saturate(450%); }
+
+/* A single transparent layer replaces both CSS glints once ready.
+   Leave the existing CSS fallback intact when canvas is unavailable. */
+.master.scene-preview.public-theme :is(.panel,.nav-link[aria-current])[data-profile] {
+  border-color: transparent;
+  isolation: isolate;
+}
+.master.scene-preview.public-theme :is(.panel,.nav-link[aria-current])[data-profile]::before,
+.master.scene-preview.public-theme :is(.panel,.nav-link[aria-current])[data-profile]::after {
+  content: none;
+}
+.master .glass-light {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Calibrate the bevel directions against the two 4.10 highlights.
+   The controller projects the same moving light onto both contours. */
+.master.scene-preview.public-theme .panel {
+  --bevel-turn: 24;
+  --core-radius: 36px;
+  --core-edge: 48%;
+  --spill-blur: 1.2px;
+  --warm-bloom: drop-shadow(0 0 2px #ffd79f) drop-shadow(0 0 2px #ffcc9299)
+    drop-shadow(0 0 4px #ffce99bd) drop-shadow(0 0 9px #ffd39e);
+}
+.master.scene-preview.public-theme .nav-link[aria-current] {
+  --bevel-turn: -54;
+  --core-radius: 14px;
+  --core-edge: 26%;
+  --core-color: 255 252 225;
+  --spill-blur: 1px;
+  --warm-bloom: drop-shadow(0 0 3px #ffb970) drop-shadow(0 0 6px #ffb970)
+    drop-shadow(0 0 9px #ffb970);
+  border-color: transparent;
+  border-radius: 12px;
+  background: rgb(249 236 201 / 3%) padding-box;
+  backdrop-filter: none;
+}
+@media (min-width: 1001px) {
+  /* Transparent borders preserve the target and the other links' positions. */
+  .master.scene-preview.public-theme .nav-link[aria-current] {
+    border-width: 5px 3px;
+    padding: 4px 14px;
+    transform: translateX(11px);
+  }
+}
+/* Clip the complete highlight to the one-pixel rim, including its tail.
+   The navigation's permanent rim is deliberately excluded from the bloom. */
+.master.scene-preview.public-theme :is(.panel, .nav-link[aria-current]) {
+  isolation: isolate;
+  --edge-light: radial-gradient(circle var(--core-radius) at var(--spot),
+    rgb(var(--core-color, 255 253 241) / calc(1.35 * var(--glint-strength, .8))) 7%,
+    rgb(255 242 211 / var(--glint-strength, .8)) var(--core-edge),
+    rgb(255 221 165 / calc(.58 * var(--glint-strength, .8))) 76%, transparent);
+}
+.master.scene-preview.public-theme :is(.panel, .nav-link[aria-current])::before {
+  background: var(--edge-light), var(--rim, linear-gradient(transparent, transparent));
+}
+.master.scene-preview.public-theme .nav-link[aria-current]::before {
+  --rim: linear-gradient(125deg, rgb(249 236 201 / 35%), rgb(249 236 201 / 13%) 55%, rgb(249 236 201 / 29%));
+  opacity: 1;
+}
+
+/* The halo sits behind the core. Older engines blur the rounded border
+   before applying the light mask. With border-area the lit arc is clipped
+   before filtering, so only that arc emits the warm spill. */
+.master.scene-preview.public-theme :is(.panel, .nav-link[aria-current])::after {
+  inset: -1px;
+  width: auto;
+  height: auto;
+  transform: none;
+  border-radius: inherit;
+  border: 1px solid #ffcf8c;
+  background: none;
+  mask: var(--edge-light);
+  z-index: -1;
+  opacity: 1;
+  /* Each pass spreads the previous arc's alpha. The last pass softens the outer falloff. */
+  filter: blur(var(--spill-blur)) var(--warm-bloom);
+}
+@supports (background-clip: border-area) {
+  .master.scene-preview.public-theme :is(.panel, .nav-link[aria-current])::after {
+    border-color: transparent;
+    background: var(--edge-light) border-box;
+    background-clip: border-area;
+    mask: none;
+  }
+}
+@media (min-width: 1001px) and (aspect-ratio > 6/5) {
+  .master.scene-preview { --page-pad: min(4vw, 72px); }
+  .master .hero { padding-inline: 1.5vw 0; }
+  .master .site-header { padding-left: 1.1vw; transform: translateY(4px); }
+  .master .site-header .brand img { width: clamp(154px, 13.65vw, 218px); }
+  .master.scene-preview[data-type] .nav-link { font-size: clamp(1rem, 1.28vw, 1.3rem); }
+  .master.scene-preview[data-type] .hero h1 {
+    font-size: clamp(1.375rem, 1.86vw, 1.95rem);
+    line-height: 1.14;
+    font-optical-sizing: none;
+    font-weight: 330;
+  }
+  .master.scene-preview[data-type] .hero .panel {
+    width: clamp(348px, 25.55vw, 410px);
+    font-size: clamp(1rem, min(1.48vw, 2.4svh), 1.5rem);
+    line-height: 1.36;
+    padding-block: clamp(16px, 2.45svh, 26px) clamp(16px, 3.8svh, 38px);
+  }
+  .master.scene-preview[data-type] .panel p + p { margin-top: .68em; }
+  .master.scene-preview[data-type] .hero-actions { margin: 1.45em -0.3em 0; gap: .55em; }
+  .master.scene-preview[data-type] .hero-actions .btn-primary { font-weight: 500; }
+  .master .hero .panel { font-optical-sizing: none; }
+  .master .site-footer { margin-top: 3.2svh; font-size: clamp(.875rem, 1vw, 1rem); }
+  .master .site-footer nav { gap: 1.9vw; }
+  .master.scene-preview[data-type] .panel p:first-child,
+  .master.scene-preview[data-type] .panel p + p {
+    text-shadow: 0 0 1px rgb(13 27 26 / 78%), 0 1px 3px rgb(13 27 26 / 61%);
+  }
+}

@@ -1,0 +1,28 @@
+/* AP2.3a · Opt-in comparison. Preserve the mobile reading sizes. */
+.scene-preview[data-type="b"] :is(.nav-link, .hero-actions .btn, .site-footer, .site-footer a) {
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.scene-preview[data-type="b"] .hero-actions .btn { min-height: var(--target-size); }
+@media (max-width: 780px) {
+  .scene-preview[data-type="b"] .hero-actions .btn { font-size: .9375rem; }
+}
+.scene-preview[data-type="b"] .hero h1 { font-weight: 300; line-height: 1.22; }
+.scene-preview[data-type="b"] .hero .panel { font-weight: 350; line-height: 1.5; }
+.scene-preview[data-type="b"] .panel p + p { margin-top: .85em; }
+
+@media (min-width: 1001px) and (aspect-ratio > 6/5) {
+  .scene-preview[data-type="b"] .hero h1 {
+    font-size: clamp(1.375rem, 1.71vw, 1.8rem);
+  }
+  .scene-preview[data-type="b"] .hero .panel {
+    font-size: clamp(1rem, 1.3vw, 1.32rem);
+    padding-block: clamp(16px, 1.6vw, 26px);
+  }
+  .scene-preview[data-type="b"] .hero-actions { margin-top: 1.6em; }
+  .scene-preview[data-type="b"] .nav-link { font-size: .9375rem; }
+  /* The second paragraph crosses the brightest ridge at shorter heights. */
+  .scene-preview[data-type="b"]:not([data-glass="a"]) .panel p:first-child {
+    text-shadow: 0 0 1px rgb(13 27 26 / 88%), 0 1px 3px rgb(13 27 26 / 78%);
+  }
+}
