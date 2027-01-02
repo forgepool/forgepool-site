@@ -6,7 +6,7 @@
 | --- | --- |
 | `tokens.css` | Bestehende Markenfarben und lokales Inter. Heller Sand auf Petrol, helles Akzentblau fÃ¼r Text und Markenblau fÃ¼r den beschrifteten Statuspunkt. |
 | `shell.css` | Gemeinsame Geometrie fÃ¼r Logo, Navigation und Footer. Die 8 px Scrollreserve halten den Fokusrahmen bei Zoom sichtbar. |
-| `home-shell.css` | Eigene Kontrastbehandlung und Positionierung Ã¼ber dem bestehenden Hero. |
+| `hero-master.css` | Eigene Kontrastbehandlung und Positionierung Ã¼ber dem bestehenden Hero. |
 | `public-theme.css` | Display mit Gewicht 350 und 32â€“60 px fÃ¼r leichte Ãœberschriften. FlieÃŸtext 16â€“18 px mit ZeilenhÃ¶he 1,55 und maximal 68 Zeichenbreiten. UI 16 px mit Gewicht 500. |
 | Layout | AbstÃ¤nde in rem auf einem 4-px-Raster. Seitenrand 16â€“64 px, kompakte Radien 10 px, Panels 18 px. Die 44 px MindestgrÃ¶ÃŸe lÃ¤sst Platz fÃ¼r Touch und Fokus. |
 | OberflÃ¤chen | Das bestehende Panel nutzt 4 % Cream, 22 % Kante und 1 px Blur. `data-surface="reading"` erhÃ¶ht die Deckkraft auf 94 % Petrol fÃ¼r lÃ¤ngere Texte. |

@@ -248,8 +248,8 @@ test('reflections stay on all four rounded corners during a complete orbit', () 
 });
 
 test('integrated hero uses real links and reserves the glint for glass', () => {
-  const page = readFileSync(new URL('../tools/scene-preview/pages/index.astro', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../tools/scene-preview/hero.css', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../src/components/HeroScene.astro', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/styles/home.css', import.meta.url), 'utf8');
   assert.match(page, /<ButtonLink href="\/roadmap\/" variant="primary" icon="cube"/);
   assert.match(page, /<ButtonLink href="\/blog\/" variant="secondary" icon="logo"/);
   assert.match(css, /\.btn-secondary::after \{ content: none;/);
@@ -258,11 +258,13 @@ test('integrated hero uses real links and reserves the glint for glass', () => {
 });
 
 test('fallback image is visible before hydration and the pause control starts hidden', () => {
-  const page = readFileSync(new URL('../tools/scene-preview/pages/index.astro', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../src/components/HeroScene.astro', import.meta.url), 'utf8');
   assert.match(page, /data-state="fallback"/);
   assert.match(page, /<img class="fallback" src=\{fallback\}/);
-  assert.match(page, /background="home"/);
-  assert.match(page, /querySelector\('\[data-hero-motion-toggle\]'\)/);
+  const home = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
+  assert.match(home, /background="home"/);
+  const entry = readFileSync(new URL('../src/scripts/scene/hero.mjs', import.meta.url), 'utf8');
+  assert.match(entry, /querySelector\('\[data-hero-motion-toggle\]'\)/);
   const footer = readFileSync(new URL('../src/components/Footer.astro', import.meta.url), 'utf8');
   assert.match(footer, /data-hero-motion-toggle hidden/);
 });
@@ -283,7 +285,7 @@ test('master bevels reflect the same default light at the measured upper rims', 
 });
 
 test('master glass uses the lit rim for both the core and its bloom', () => {
-  const css = readFileSync(new URL('../tools/scene-preview/master.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/styles/hero-master.css', import.meta.url), 'utf8');
   // A rotated straight streak can escape the corner even when its centre is correct.
   assert.doesNotMatch(css, /--glint-tangent/);
   assert.match(css, /::before\s*\{[^}]*background:\s*var\(--edge-light\)/);

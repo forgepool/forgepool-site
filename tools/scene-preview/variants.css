@@ -1,0 +1,4 @@
+.home-page.clear-glass {
+  --glass-blur: .5px;
+  --surface-panel: rgb(32 32 32 / 1%);
+}

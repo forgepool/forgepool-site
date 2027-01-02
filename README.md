@@ -122,11 +122,11 @@ noch aus `publishedAt` abgeleitet.
 Artikelbezogene Medien liegen unter `public/media/blog/<slug>/` und werden aus
 Markdown oder Frontmatter über öffentliche Pfade wie
 `/media/blog/<slug>/hero.webp` referenziert. Weitere Hinweise stehen in
-[`public/media/blog/README.md`](public/media/blog/README.md).
+[`BLOG_MEDIA.md`](BLOG_MEDIA.md).
 
 ## Lokale Entwicklung
 
-Astro 7 benötigt Node.js 22.12.0 oder neuer. Für eine reproduzierbare lokale
+Astro 7.5.8 benötigt Node.js 22.23.4 oder neuer. Für eine reproduzierbare lokale
 Installation und die im Repository vorhandenen Skripte:
 
 ```powershell
@@ -139,6 +139,13 @@ npm run preview
 
 `npm run build` erzeugt die statische Ausgabe unter `dist/`. Das Repository
 definiert derzeit keine eigenen `lint`- oder `typecheck`-Skripte.
+
+### SVGO und Sicherheitsupdates
+
+Astro bindet SVGO 4.1.0 ein. Dessen Versionsbereiche schließen die Korrekturen
+für css-what und domutils aus. Daher begrenzt package.json die Overrides auf
+diese SVGO-Version. Bei einem SVGO-Update die Overrides neu bewerten,
+npm ci und npm audit ausführen und den Selektortest sowie beide Builds prüfen.
 
 ## Projektstruktur
 
@@ -160,29 +167,43 @@ und steht unter der [SIL Open Font License](public/fonts/OFL-Inter.txt).
 
 ## Startseite – Hero
 
-Die Startseite verwendet dieselben öffentlichen Routen, Header-, Footer-,
-Panel- und Button-Komponenten wie die übrige Website. Die Gestaltung ist nur
-auf `home-page` begrenzt. `home.css` verantwortet die Hero-Komposition,
-`home-shell.css` die Startseiten-Variante der Seitenshell und
-`hero-scene.css` das responsive Hintergrundmotiv.
+Die Startseite und die [isolierte Vorschau](tools/scene-preview/README.md)
+verwenden dieselbe Komponente `HeroScene.astro`. Die Startseite aktiviert das
+freigegebene Profil direkt im HTML. Varianten und Diagnoseparameter sind
+auf den Vorschau-Einstieg beschränkt. `home.css`, `hero-type.css` und
+`hero-master.css` ergänzen die gemeinsamen Tokens und die Seitenshell.
 
-`HeroScene.astro` lädt ein statisches, lokal ausgeliefertes WebP
-(`public/images/backgrounds/forgepool-hero-v4.webp`, 1672 × 941, < 500 KiB).
-Der Würfel und der Sand bleiben statisch. Die beiden lokal berechneten
-Lichteffekte befinden sich in `hero-light-effects.mjs`, die Zeitsteuerung und
-Bewegungspause in `hero-motion.mjs`. Ohne JavaScript, bei Canvas-Fehlern,
-bei pausierter Bewegung und standardmäßig bei Reduced Motion bleibt
-das Originalbild sichtbar. Hintergrundtabs stoppen die Animation;
-die sichtbare Animation ist auf circa 30 FPS begrenzt. Keine externe
-Video- oder Animationsabhängigkeit.
+`src/scripts/scene/hero.mjs` verbindet die Glasprofile mit dem WebGL-Renderer.
+Die Szene bezieht Mesh und Texturen vom eigenen Ursprung und speichert
+die Pause lokal unter `forgepool.scene.paused`. Bei Reduced Motion oder
+WebGL-Ausfall zeigt sie die eingefrorene Szene aus `src/assets/scene`.
+Navigation, Inhalt und Aktionen bleiben HTML. Der reguläre Build erzeugt
+statische Dateien. Für die Abnahme `npm test` und `npm run build` sowie
+den Vorschau-Build ausführen und die Startseite mit dem Master vergleichen.
 
-Review: Desktop 1440 × 900 und 1280 × 600 ohne reguläres Scrollen;
-bei Zoom oder zu wenig Platz darf der Inhalt natürlich scrollen. Mobil
-u. a. 390 × 844 und die Menü-Breakpoints prüfen. Testfälle: sichtbarer
-Tastaturfokus, Escape, Tab/Shift+Tab, Kontrast über hellen Bildteilen,
-statischer Fallback, Pause, Reduced Motion, Hintergrundtab und
-Lade-/Renderleistung. `npm test` enthält die Motion-Steuerung und das
-Asset-Größenbudget; Browser-Abnahme bleibt separat erforderlich.
+Für einen Rollback den Integrationscommit über einen separaten Revert-PR
+zurücknehmen. Der vorherige Stand `12ac97e` enthält den vollständigen
+V4-Hero und die isolierte Scene Engine.
+
+## Sicherheitsheader und Content-Review
+
+[staticwebapp.config.json](public/staticwebapp.config.json) legt die globalen
+Antwortheader für Azure Static Web Apps fest. Der produktive Astro-Build
+erzeugt separate Skripte und Stylesheets. Mesh, Bilder und Schriften kommen
+vom eigenen Ursprung. Die Glasreflexe setzen einzelne CSS-Eigenschaften.
+Die lokale Astro-Vorschau bildet die Azure-Header nicht automatisch nach.
+
+Für die Abnahme den Inhalt von `dist/` mit den dortigen `globalHeaders`
+statisch auf Loopback ausliefern. In der Browserkonsole alle Seiten auf
+CSP-Verstöße und fehlgeschlagene Anfragen prüfen. Nach einem freigegebenen
+Deployment die tatsächlich ausgelieferten Header für HTML und Assets prüfen.
+
+Das Frontmatter-Schema prüft die Struktur. Markdown kann Roh-HTML enthalten.
+Vor der Freigabe von Content-PRs die Dateien, Links, lokalen Medienpfade und
+Bildformate kontrollieren. Keine ungeprüften Skripte, aktiven SVGs oder
+HTML-Uploads unter `public/` ablegen. Die CSP erlaubt Ressourcen derselben
+Herkunft. Bei automatisierter Annahme fremder Inhalte müssen Roh-HTML, URLs,
+Dateitypen und Größen bereits vor dem Build begrenzt werden.
 
 ## Repository- und Workflow-Schutz
 

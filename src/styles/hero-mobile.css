@@ -1,0 +1,64 @@
+/* Cinematic Depth. Keep the landscape, title and cube in one stacking context. */
+@media (max-width: 1000px) {
+  .home-page.master main {
+    --frame: min(210vw, 1100px);
+    /* The projected top vertex sits at y = 228 in the 1586 × 992 frame. */
+    --summit: calc(var(--frame) * 228 / 1586);
+    --headline: clamp(1.375rem, 6vw, 1.75rem);
+    --clearance: -.32em;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: start;
+  }
+
+  /* Let the two images, the title and the transparent canvas share one stack.
+     Size the first row from the actual text, including wraps and font zoom. */
+  .home-page.master :is(.backdrop, .hero) { display: contents; }
+  .home-page.master .hero-copy {
+    grid-row: 1;
+    margin-top: clamp(1rem, 3.4svh, 2.5rem);
+    text-align: center;
+    z-index: 0;
+  }
+  .home-page.master.hero-type .hero h1 {
+    font-size: var(--headline);
+    font-weight: 300;
+    line-height: 1.2;
+  }
+  .home-page.master .scene {
+    position: relative;
+    grid-row: 2;
+    width: var(--frame);
+    left: auto;
+    top: auto;
+    transform: none;
+    mask-image: none;
+    pointer-events: none;
+    font-size: var(--headline);
+    margin-block: calc(var(--clearance) - var(--summit)) calc(var(--frame) * -.05);
+  }
+  .home-page.master .scene img {
+    inset: 0;
+    z-index: -1;
+    mask-image: linear-gradient(transparent, black 21%, black 80%, transparent);
+  }
+  .home-page.master .scene canvas { z-index: 1; }
+  .home-page.master .hero .panel { grid-area: 3 / 1; }
+  .home-page.master .hero-status {
+    grid-area: 4 / 1;
+    margin-top: var(--space-8);
+  }
+
+  /* The still has a baked rim. Give the letters clearance from its halo.
+     A relative offset keeps the header, text, controls and panel stationary. */
+  .home-page.master .scene[data-state="fallback"] { top: .5em; }
+}
+
+@media (max-width: 1000px) and (orientation: landscape) and (max-height: 500px) {
+  .home-page.master main {
+    --frame: max(100vw, 190svh);
+    --headline: 1.375rem;
+  }
+  .home-page.master .hero-copy { margin-top: var(--space-3); }
+}

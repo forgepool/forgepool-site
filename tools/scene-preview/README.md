@@ -1,12 +1,12 @@
 # FP02.4b.1 · Lokale Szenenvorschau
 
-Die Vorschau verwendet ein eigenes Astro-Quellverzeichnis. Der reguläre Site-Build enthält weder die Vorschau noch deren Assets. Für die lokale Prüfung im Repository mit Node ab 22.12 und installierten Projektabhängigkeiten:
+Die Vorschau verwendet ein eigenes Astro-Quellverzeichnis. Die Startseite und die isolierte Vorschau teilen sich HeroScene, Styles, Lichtsteuerung und Assets. Nur die Vorschau interpretiert die Diagnoseparameter. Für die lokale Prüfung im Repository mit Node ab 22.12 und installierten Projektabhängigkeiten:
 
 ```sh
 npm run dev -- --config tools/scene-preview/astro.config.mjs
 ```
 
-[Live-Vorschau](http://127.0.0.1:4322/) · [Still bei 4,2 s](http://127.0.0.1:4322/?time=4.2) · [Niedrige Leistungsstufe](http://127.0.0.1:4322/?quality=low)
+[Master](http://127.0.0.1:4322/?type=master) · [Still bei 4,2 s](http://127.0.0.1:4322/?time=4.2) · [Niedrige Leistungsstufe](http://127.0.0.1:4322/?quality=low)
 
 Mit der Maus die Lichtquelle bewegen. Beim Verlassen kehrt sie zur Ausgangsposition zurück. Touch verwendet das Standardlicht. Die Schaltfläche hält Licht, Reflexe und Impulse gemeinsam an. Soweit der Browser lokalen Speicher zulässt, bleibt die Pause beim Neuladen aktiv. Für reproduzierbare Vergleiche friert `time` die Szene bei einer Zeit in Sekunden ein. `light` akzeptiert `left`, `center`, `right`, `neutral` oder `below`. Ohne Parameter gilt V7. Der separate Build mit `npm run build -- --config tools/scene-preview/astro.config.mjs` schreibt nach `.astro/scene-preview`.
 
@@ -23,10 +23,10 @@ Die Versuche bleiben auf die Vorschau beschränkt. Vor einer Migration sind die 
 ## Aufbau
 
 - `camera.mjs` projiziert die V5-Kamera in Blender-Koordinaten mit Z nach oben. Der 760er Ausschnitt wird auf der 1586 × 992 großen Landschaft anhand der V7-Alpha-Grenzen platziert. Die Szene hat eine feste Perspektive.
-- `lighting.mjs` glättet die Winkelkoordinaten der gemeinsamen Quelle in zwei zeitbasierten Schritten. Der erste begrenzt die Geschwindigkeit, der zweite dämpft Beschleunigung und Richtungswechsel. Jede Zwischenposition liegt auf der Kugel mit dem Radius des V7-Keys. Der Strahl von der Mitte jedes Glases zur Lichtprojektion schneidet dessen abgerundeten Rand. Eine ein Pixel breite Maske folgt der tatsächlichen gerundeten Außenkontur. Der weiche Lichtfleck ist separat begrenzt. Die Pausentaste hat keine Reflexschicht.
+- `lighting.mjs` glättet die Winkelkoordinaten der gemeinsamen Quelle in zwei zeitbasierten Schritten. Der erste begrenzt die Geschwindigkeit, der zweite dämpft Beschleunigung und Richtungswechsel. Jede Zwischenposition liegt auf der Kugel mit dem Radius des V7-Keys. Der Strahl von der Mitte jedes Glases zur Lichtprojektion schneidet dessen abgerundeten Rand. Die Glasprofile folgen der gerundeten Außenkontur. Die CSS-Maske dient als Ersatz bei fehlendem Canvas-Kontext. Die Pausentaste hat keine Reflexschicht.
 - `emission.mjs` erzeugt 14 endliche Segmente aus den beiden geschlossenen Blender-Pfaden in `paths.mjs` und berechnet die Position beider Lichtpakete. Die projizierten V7-Referenzlängen bleiben für die vier bewegten Segmente erhalten. Deckel und zweite Schleife verwenden den statischen Anfangswert. Die Geometrie bleibt im Weltkoordinatensystem.
 - `renderer.mjs` und `shaders.mjs` verwenden WebGL 2 ohne zusätzliche Bibliothek. Der Stein erhält diffuses und gerichtetes spiegelndes Licht aus der gemeinsamen Position. Die vorhandene Normalenkarte liefert feines und gröberes Relief aus zwei Mip-Stufen. Die gemessene Rauheit beeinflusst Breite und Stärke der Reflexion.
-- `controller.mjs` steuert den Zustand, die Zeit, die CSS-Reflexionen und die Freigabe der GPU-Ressourcen. `assets.mjs` lädt die lokalen Daten und prüft das Mesh. Die Ansicht zeigt zuerst das V7-Ruhebild und wechselt erst nach erfolgreichem Upload, Bilddekodierung und erstem Rendern. Bei reduzierter Bewegung, fehlendem WebGL, Ladefehler oder Kontextverlust bleibt das Ruhebild sichtbar.
+- `controller.mjs` steuert den Zustand, die Zeit, die CSS-Reflexionen und die Freigabe der GPU-Ressourcen. `assets.mjs` lädt die lokalen Daten und prüft das Mesh. Die Ansicht zeigt zuerst den eingefrorenen Master und wechselt erst nach erfolgreichem Upload, Bilddekodierung und erstem Rendern. Bei reduzierter Bewegung, fehlendem WebGL, Ladefehler oder Kontextverlust bleibt das Ruhebild sichtbar.
 - `pages/index.astro` verwendet BaseLayout, die vorhandene Navigation, Panel, Inter und die Markenfarben. AP2.2a begrenzt die Kontrasthilfe auf die Schriftkonturen und kurze Textschatten. Der Kontrast neuer Inhalte und anderer Bildausschnitte ist separat zu prüfen.
 
 Die Standardstufe rendert mit 760 × 760 und maximal 30 Aktualisierungen pro Sekunde. Die niedrige Stufe nutzt 480 × 480 und maximal 20 Aktualisierungen pro Sekunde. Beide glätten die Kanten mit bis zu vier Samples. Touch und Geräte mit höchstens vier logischen Prozessoren wählen die niedrige Stufe. Die Werte sind Obergrenzen.
@@ -53,7 +53,7 @@ Die fünf Laufzeitdateien stammen aus dem vom Owner bereitgestellten Paket FP02.
 
 ## Visueller Stand 46eb552
 
-Die Master-Vorschau nutzt die Lichtprofile in `glass-profile.mjs` und zeichnet die beiden Ränder mit `glass-light.mjs` über der bestehenden Lichtprojektion. Der statische Hintergrund enthält die Tonwertkurven von Landschaft und Würfel. Navigation, Text und Glas bleiben im Browser.
+Die Startseite und die Master-Vorschau nutzen die Lichtprofile in `src/scripts/scene/glass-profile.mjs` und zeichnen die beiden Ränder mit `src/scripts/scene/glass-light.mjs` über der bestehenden Lichtprojektion. Der statische Hintergrund enthält die Tonwertkurven von Landschaft und Würfel. Navigation, Text und Glas bleiben im Browser.
 
 Für die Aufnahme in Edge `?type=master&time=0` bei 1586 × 992 und DPR 1 öffnen. Nach `data-state="ready"` die UI per visibility ausblenden, die Szene und SVG-Filter sichtbar lassen. Den PNG-Screenshot mit `ffmpeg -i scene.png -c:v libwebp -lossless 1 -compression_level 6 fallback.webp` kodieren. Das Ruhebild nach Kontextverlust mit der Aufnahme vergleichen.
 

@@ -1,89 +1,22 @@
 ---
 import BaseLayout from '../../../src/layouts/BaseLayout.astro';
-import ButtonLink from '../../../src/components/ButtonLink.astro';
-import Panel from '../../../src/components/Panel.astro';
-import '../hero.css';
-import '../typography.css';
-import '../master.css';
-import fallback from '../../../src/assets/scene/fallback.webp?url';
-import environment from '../../../src/assets/scene/environment.webp?url';
-import { origin, scale, scene } from '../../../src/scripts/scene/camera.mjs';
-
-const percent = (value, size) => `${value / size * 100}%`;
-const placement = {
-  left: percent(origin[0], scene.width),
-  top: percent(origin[1], scene.height),
-  width: percent(scene.size * scale, scene.width),
-};
+import HeroScene from '../../../src/components/HeroScene.astro';
+import '../variants.css';
 ---
-<BaseLayout title="ForgePool · 3D-Vorschau" pageClass="scene-preview" background="home" publicTheme>
-  <!-- Piecewise sRGB curves at equal input intervals. Keep the environment
-       and the moving canvas separate so the UI never passes through them. -->
-  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-    <defs>
-      <filter id="landscape-tone" color-interpolation-filters="sRGB">
-        <feComponentTransfer>
-          <feFuncR type="table" tableValues="0 .116 .23 .354 .535 .66 .78 .89 1" />
-          <feFuncG type="table" tableValues="0 .125 .249 .363 .513 .644 .757 .88 1" />
-          <feFuncB type="table" tableValues="0 .12 .244 .361 .515 .632 .75 .875 1" />
-        </feComponentTransfer>
-      </filter>
-      <filter id="slate-tone" color-interpolation-filters="sRGB">
-        <feComponentTransfer>
-          <feFuncR type="table" tableValues=".05 .195 .29 .38 .505 .63 .755 .882 1" />
-          <feFuncG type="table" tableValues=".05 .205 .306 .39 .505 .626 .75 .875 1" />
-          <feFuncB type="table" tableValues=".045 .194 .294 .39 .5 .62 .73 .85 .98" />
-        </feComponentTransfer>
-      </filter>
-    </defs>
-  </svg>
-  <div class="backdrop" aria-hidden="true">
-    <div class="scene" data-state="fallback">
-      <img class="fallback" src={fallback} width="1586" height="992" alt="" fetchpriority="high" />
-      <img class="environment" src={environment} width="1586" height="992" alt="" />
-      <canvas style={placement}></canvas>
-    </div>
-  </div>
-  <section class="hero" aria-labelledby="home-heading">
-    <div class="hero-copy">
-      <p class="eyebrow">Cardano Stake Pool</p>
-      <h1 id="home-heading">
-        <span>Ein Stake Pool.</span>
-        <span>Transparent betrieben.</span>
-        <span>Langfristig gedacht.</span>
-      </h1>
-    </div>
-    <Panel aria-label="Über ForgePool">
-      <p>Zuverlässige Infrastruktur.<br />Klare Kommunikation.</p>
-      <p>Ein nachhaltiger Beitrag zum<br />Cardano-Netzwerk.</p>
-      <div class="hero-actions" aria-label="Primäre Aktionen">
-        <ButtonLink href="/roadmap/" variant="primary" icon="cube" label="Projekt Roadmap" />
-        <ButtonLink href="/blog/" variant="secondary" icon="logo" label="Engineering Journal" />
-      </div>
-    </Panel>
-    <section class="hero-status" aria-labelledby="home-status-title">
-      <h2 id="home-status-title"><span class="status-dot" aria-hidden="true"></span>Pre-Launch</h2>
-      <p>ForgePool ist noch im Aufbau.</p>
-      <p class="status-note">Launch-Benachrichtigung in Vorbereitung.</p>
-    </section>
-  </section>
+<BaseLayout title="ForgePool · 3D-Vorschau" pageClass="home-page" background="home" publicTheme>
+  <HeroScene />
 </BaseLayout>
 
 <script>
-  import { mountGlass } from '../glass-light.mjs';
-  import { startScene } from '../../../src/scripts/scene/controller.mjs';
+  import { mountHero } from '../../../src/scripts/scene/hero.mjs';
   import { lightAt } from '../../../src/scripts/scene/camera.mjs';
 
   const params = new URLSearchParams(location.search);
-  const preview = document.querySelector('.scene-preview');
-  const pause = preview.querySelector('[data-hero-motion-toggle]');
+  const preview = document.querySelector('.home-page');
   const type = params.get('type');
-  if (type === 'b' || type === 'master') preview.dataset.type = 'b';
-  if (type === 'master') {
-    preview.classList.add('master');
-    mountGlass(preview);
-  }
-  if (params.get('glass') === 'a') preview.dataset.glass = 'a';
+  preview.classList.toggle('hero-type', type === 'b' || type === 'master');
+  preview.classList.toggle('master', type === 'master');
+  preview.classList.add(params.get('glass') === 'a' ? 'clear-glass' : 'hero-shade');
   const positions = {
     left: lightAt(.08, .28),
     center: lightAt(.5, .28),
@@ -93,7 +26,7 @@ const placement = {
   };
   const name = params.get('light');
   const time = Number(params.get('time'));
-  startScene(document.querySelector('.scene'), pause, {
+  mountHero({
     light: Object.hasOwn(positions, name) ? positions[name] : undefined,
     time: params.has('time') && Number.isFinite(time) && time >= 0 ? time : undefined,
     low: params.get('quality') === 'low' || undefined,

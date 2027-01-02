@@ -1,13 +1,60 @@
 ---
-import '../styles/hero-scene.css';
+import ButtonLink from './ButtonLink.astro';
+import Panel from './Panel.astro';
+import '../styles/home.css';
+import '../styles/hero-type.css';
+import '../styles/hero-master.css';
+import '../styles/hero-mobile.css';
+import fallback from '../assets/scene/fallback.webp?url';
+import environment from '../assets/scene/environment.webp?url';
 ---
-<div class="hero-scene" aria-hidden="true" data-hero-scene>
-  <img src="/images/backgrounds/forgepool-hero-v4.webp" alt="" width="1672" height="941" fetchpriority="high" decoding="async" />
-  <canvas width="1672" height="941" hidden></canvas>
+<!-- Piecewise sRGB curves at equal input intervals. Keep the environment
+     and the moving canvas separate so the UI never passes through them. -->
+<svg width="0" height="0" aria-hidden="true" class="scene-tones">
+  <defs>
+    <filter id="landscape-tone" color-interpolation-filters="sRGB">
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0 .116 .23 .354 .535 .66 .78 .89 1" />
+        <feFuncG type="table" tableValues="0 .125 .249 .363 .513 .644 .757 .88 1" />
+        <feFuncB type="table" tableValues="0 .12 .244 .361 .515 .632 .75 .875 1" />
+      </feComponentTransfer>
+    </filter>
+    <filter id="slate-tone" color-interpolation-filters="sRGB">
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues=".05 .195 .29 .38 .505 .63 .755 .882 1" />
+        <feFuncG type="table" tableValues=".05 .205 .306 .39 .505 .626 .75 .875 1" />
+        <feFuncB type="table" tableValues=".045 .194 .294 .39 .5 .62 .73 .85 .98" />
+      </feComponentTransfer>
+    </filter>
+  </defs>
+</svg>
+<div class="backdrop" aria-hidden="true">
+  <div class="scene" data-state="fallback">
+    <img class="fallback" src={fallback} width="1586" height="992" alt="" fetchpriority="high" />
+    <img class="environment" src={environment} width="1586" height="992" alt="" />
+    <canvas></canvas>
+  </div>
 </div>
-
-<script>
-  import { mountHeroMotion } from '../scripts/hero-motion.mjs';
-
-  mountHeroMotion(document, window);
-</script>
+<section class="hero" aria-labelledby="home-heading">
+  <div class="hero-copy">
+    <p class="eyebrow">Cardano Stake Pool</p>
+    <h1 id="home-heading">
+      <span>Ein Stake Pool.</span>
+      <span>Transparent betrieben.</span>
+      <span>Langfristig gedacht.</span>
+    </h1>
+  </div>
+  <Panel aria-label="Über ForgePool">
+    <p>Zuverlässige Infrastruktur.<br />Klare Kommunikation.</p>
+    <p>Ein nachhaltiger Beitrag zum<br />Cardano-Netzwerk.</p>
+    <div class="hero-actions" aria-label="Primäre Aktionen">
+      <ButtonLink href="/roadmap/" variant="primary" icon="cube" label="Projekt Roadmap" />
+      <ButtonLink href="/blog/" variant="secondary" icon="logo" label="Engineering Journal" />
+    </div>
+  </Panel>
+  <section class="hero-status" aria-labelledby="home-status-title">
+    <h2 id="home-status-title"><span class="status-dot" aria-hidden="true"></span>Pre-Launch</h2>
+    <p>ForgePool ist noch im Aufbau.</p>
+    <p class="status-note">Launch-Benachrichtigung in Vorbereitung.</p>
+  </section>
+</section>

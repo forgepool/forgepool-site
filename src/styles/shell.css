@@ -219,22 +219,10 @@ html:has(.bg-desert) { scroll-padding-bottom: 8px; }
   font-weight: 600;
 }
 
-.home-page .site-footer-inner {
-  width: fit-content;
-  margin-left: auto;
-  padding: .55rem .8rem;
-  background: var(--surface-panel);
-}
-
 @media (max-width: 780px) {
   .site-footer-inner {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .home-page .site-footer-inner {
-    width: 100%;
-    margin-left: 0;
   }
 }
 
@@ -246,10 +234,10 @@ html:has(.bg-desert) { scroll-padding-bottom: 8px; }
 }
 
 /* Shared geometry for the hero and the opt-in public shell. */
-:is(.home-page, .public-theme) .brand img { width: clamp(154px,12.4vw,206px); }
-:is(.home-page, .public-theme) .nav-links { gap: clamp(10px,2vw,34px); }
+.public-theme .brand img { width: clamp(154px,12.4vw,206px); }
+.public-theme .nav-links { gap: clamp(10px,2vw,34px); }
 
-:is(.home-page, .public-theme) .nav-link {
+.public-theme .nav-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -259,14 +247,14 @@ html:has(.bg-desert) { scroll-padding-bottom: 8px; }
   text-align: center;
 }
 
-:is(.home-page, .public-theme) .site-footer .site-footer-inner { gap: 20px; }
-:is(.home-page, .public-theme) .site-footer nav { gap: 12px 18px; justify-content: flex-end; }
-:is(.home-page, .public-theme) .site-footer a { font-weight: 400; }
-:is(.home-page, .public-theme) .site-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.public-theme .site-footer .site-footer-inner { gap: 20px; }
+.public-theme .site-footer nav { gap: 12px 18px; justify-content: flex-end; }
+.public-theme .site-footer a { font-weight: 400; }
+.public-theme .site-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 1000px) {
-  :is(.home-page, .public-theme) .brand img { width: min(165px,48vw); }
-  :is(.home-page, .public-theme) .nav-link { font-size: 16px; padding: 12px; justify-content: flex-start; text-align: left; }
-  :is(.home-page, .public-theme) .site-footer .site-footer-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
-  :is(.home-page, .public-theme) .site-footer nav { justify-content: flex-start; gap: 12px 15px; }
+  .public-theme .brand img { width: min(165px,48vw); }
+  .public-theme .nav-link { font-size: 16px; padding: 12px; justify-content: flex-start; text-align: left; }
+  .public-theme .site-footer .site-footer-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .public-theme .site-footer nav { justify-content: flex-start; gap: 12px 15px; }
 }
