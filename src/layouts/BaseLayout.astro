@@ -21,6 +21,7 @@ const {
     <meta name="description" content={description} />
     <meta name="theme-color" content="#243B3A" />
     <link rel="icon" type="image/svg+xml" href="/logos/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/logos/favicon-light.svg" media="(prefers-color-scheme: dark)" />
     <link rel="apple-touch-icon" href="/logos/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:title" content={title} />
@@ -38,3 +39,21 @@ const {
     </div>
   </body>
 </html>
+
+<script>
+  // Chromium can retain the original tab icon after a system theme change.
+  const preference = window.matchMedia('(prefers-color-scheme: dark)');
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]:not([media])');
+  const alternate = document.querySelector<HTMLLinkElement>('link[rel="icon"][media]');
+  if (icon && alternate) {
+    const petrol = icon.href;
+    const sand = alternate.href;
+    alternate.remove();
+    const updateIcon = () => {
+      const next = preference.matches ? sand : petrol;
+      if (icon.href !== next) icon.href = next;
+    };
+    updateIcon();
+    preference.addEventListener('change', updateIcon);
+  }
+</script>
