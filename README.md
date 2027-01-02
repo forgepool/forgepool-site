@@ -185,6 +185,26 @@ Für einen Rollback den Integrationscommit über einen separaten Revert-PR
 zurücknehmen. Der vorherige Stand `12ac97e` enthält den vollständigen
 V4-Hero und die isolierte Scene Engine.
 
+## Sicherheitsheader und Content-Review
+
+[staticwebapp.config.json](public/staticwebapp.config.json) legt die globalen
+Antwortheader für Azure Static Web Apps fest. Der produktive Astro-Build
+erzeugt separate Skripte und Stylesheets. Mesh, Bilder und Schriften kommen
+vom eigenen Ursprung. Die Glasreflexe setzen einzelne CSS-Eigenschaften.
+Die lokale Astro-Vorschau bildet die Azure-Header nicht automatisch nach.
+
+Für die Abnahme den Inhalt von `dist/` mit den dortigen `globalHeaders`
+statisch auf Loopback ausliefern. In der Browserkonsole alle Seiten auf
+CSP-Verstöße und fehlgeschlagene Anfragen prüfen. Nach einem freigegebenen
+Deployment die tatsächlich ausgelieferten Header für HTML und Assets prüfen.
+
+Das Frontmatter-Schema prüft die Struktur. Markdown kann Roh-HTML enthalten.
+Vor der Freigabe von Content-PRs die Dateien, Links, lokalen Medienpfade und
+Bildformate kontrollieren. Keine ungeprüften Skripte, aktiven SVGs oder
+HTML-Uploads unter `public/` ablegen. Die CSP erlaubt Ressourcen derselben
+Herkunft. Bei automatisierter Annahme fremder Inhalte müssen Roh-HTML, URLs,
+Dateitypen und Größen bereits vor dem Build begrenzt werden.
+
 ## Repository- und Workflow-Schutz
 
 Für `main` gilt ein aktives GitHub-Ruleset:
